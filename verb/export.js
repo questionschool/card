@@ -47,6 +47,21 @@ const CardExport = (() => {
     ctx.textBaseline='alphabetic';
   }
   function rule(ctx,x1,x2,y) { ctx.globalAlpha=.35;ctx.fillRect(x1,y,x2-x1,2);ctx.globalAlpha=1; }
+  async function drawIllustration(ctx, card, centerX, centerY, maxWidth, maxHeight) {
+    const stamp = await image(cardIllustrationPath(card));
+    const scale = Math.min(maxWidth / stamp.width, maxHeight / stamp.height);
+    const width = Math.round(stamp.width * scale);
+    const height = Math.round(stamp.height * scale);
+    const tinted = document.createElement('canvas');
+    tinted.width = width;
+    tinted.height = height;
+    const brush = tinted.getContext('2d');
+    brush.drawImage(stamp, 0, 0, width, height);
+    brush.globalCompositeOperation = 'source-in';
+    brush.fillStyle = palette[card.art][1];
+    brush.fillRect(0, 0, width, height);
+    ctx.drawImage(tinted, Math.round(centerX - width / 2), Math.round(centerY - height / 2));
+  }
   async function png(kind,card,settings={}) {
     await document.fonts.load('700 48px VerbMyeongjo');
     const canvas=document.createElement('canvas');
@@ -56,8 +71,9 @@ const CardExport = (() => {
     if(kind==='question') {
       ctx.drawImage(await image('assets/question-paper.jpg'),0,0,1200,1200);
       ctx.fillStyle='#685376';ctx.font='600 30px sans-serif';ctx.fillText('Play Your Life Verb',80,110);
+      if (card) await drawIllustration(ctx,card,600,268,235,174);
       ctx.fillStyle='#302733';ctx.textAlign='center';
-      block(ctx,card?.question || '당신의 삶을 변화시킬 인생 동사는 무엇인가?',600,486,990,510,67);
+      block(ctx,card?.question || '당신의 삶을 변화시킬 인생 동사는 무엇인가?',600,card ? 556 : 486,990,card ? 360 : 510,67);
       ctx.textAlign='left';ctx.fillStyle='#5e5162';ctx.font='700 31px VerbMyeongjo';
       ctx.fillText(card?.verb || '여는 질문',80,1030);
       ctx.font='24px sans-serif';ctx.fillText('질문예술학교 · questionschool.net',80,1090);
@@ -70,11 +86,7 @@ const CardExport = (() => {
       ctx.fillStyle=paper;ctx.fillRect(0,0,756,1056);ctx.fillStyle=ink;
       ctx.font='600 26px monospace';ctx.fillText('NO. '+card.id,55,83);ctx.textAlign='right';ctx.font='27px sans-serif';ctx.fillText(card.group,701,83);
       rule(ctx,55,701,113);
-      const stamp=await image('assets/'+card.art+'.png');
-      const ratio=Math.min(365/stamp.width,315/stamp.height);
-      const leaf=document.createElement('canvas');leaf.width=stamp.width;leaf.height=stamp.height;
-      const brush=leaf.getContext('2d');brush.drawImage(stamp,0,0);brush.globalCompositeOperation='source-in';brush.fillStyle=ink;brush.fillRect(0,0,leaf.width,leaf.height);
-      ctx.drawImage(leaf,(756-stamp.width*ratio)/2,345-stamp.height*ratio/2,stamp.width*ratio,stamp.height*ratio);
+      await drawIllustration(ctx,card,378,345,365,315);
       ctx.textAlign='center';block(ctx,settings.statement?card.practice:card.verb,378,591,654,132,81);
       if(settings.english!==false){ctx.font='italic 43px Georgia';ctx.fillText(card.en,378,709,636);}
       rule(ctx,55,701,756);

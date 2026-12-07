@@ -9,13 +9,13 @@
   <meta property="og:title" content="Play Your Life Verb · 인생 동사 카드">
   <meta property="og:description" content="당신의 삶을 변화시킬 인생 동사는 무엇인가?">
   <meta property="og:url" content="https://card.questionschool.net/verb/">
-  <meta property="og:image" content="https://card.questionschool.net/verb/assets/share.jpg">
+  <meta property="og:image" content="https://card.questionschool.net/verb/assets/share.jpg?v=art64">
   <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css">
-  <script src="cards.js" defer></script>
-  <script src="export.js" defer></script>
-  <script src="app.js" defer></script>
+  <link rel="stylesheet" href="style.css?v=art64">
+  <script src="cards.js?v=art64" defer></script>
+  <script src="export.js?v=art64" defer></script>
+  <script src="app.js?v=art64" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">카드 목록으로 이동</a>
@@ -36,19 +36,32 @@
     </div>
     <div class="deck-scene" aria-hidden="true">
       <span class="burst b-one">✧</span><span class="burst b-two">✦</span><span class="burst b-three">✧</span>
-      <div class="mini-card back-left art-sprout"><div class="mini-line"><span>NO. 33</span><span>✳</span></div><i class="art" style="--art:url(assets/sprout.png)"></i><strong>배우다</strong><small>Learn</small></div>
-      <div class="mini-card back-right art-sun"><div class="mini-line"><span>NO. 18</span><span>✳</span></div><i class="art" style="--art:url(assets/sun.png)"></i><strong>발견하다</strong><small>Discover</small></div>
-      <div class="mini-card deck-front art-plane"><div class="mini-line"><span>NO. 55</span><span>✳</span></div><i class="art" style="--art:url(assets/plane.png)"></i><strong>시작하다</strong><small>Start</small></div>
+      <div class="mini-card back-left art-sprout"><div class="mini-line"><span>NO. 33</span><span>✳</span></div><i class="art" style="--art:url(assets/verbs/33-learn.png)"></i><strong>배우다</strong><small>Learn</small></div>
+      <div class="mini-card back-right art-sun"><div class="mini-line"><span>NO. 18</span><span>✳</span></div><i class="art" style="--art:url(assets/verbs/18-discover.png)"></i><strong>발견하다</strong><small>Discover</small></div>
+      <div class="mini-card deck-front art-plane"><div class="mini-line"><span>NO. 55</span><span>✳</span></div><i class="art" style="--art:url(assets/verbs/55-start.png)"></i><strong>시작하다</strong><small>Start</small></div>
     </div>
   </section>
   <section id="collection" aria-labelledby="collection-title">
     <div class="collection-head">
       <div class="section-name"><h2 id="collection-title">동사 카드 컬렉션</h2><span class="count" id="collection-count">64</span></div>
-      <div class="tools"><label class="search"><span data-symbol="search"></span><input type="search" placeholder="동사 검색" aria-label="동사 또는 질문 검색" id="search"></label>
+      <div class="tools"><label class="search"><span data-symbol="search"></span><input type="search" placeholder="동사 검색" aria-label="동사, 설명 또는 질문 검색" id="search"></label>
         <button class="icon-button" data-symbol="sliders" aria-label="카드 표시 및 다운로드 설정" title="카드 설정" id="settings"></button>
       </div>
     </div>
-    <div class="filter-bar"><div class="chips" id="chips" role="group" aria-label="카드 주제"></div><button id="add" class="text-button" data-icon="plus">동사 만들기</button></div>
+    <div class="filter-bar">
+      <div class="chips" id="chips" role="group" aria-label="카드 주제"></div>
+      <div class="list-actions">
+        <div id="ordering" class="ordering">
+          <div class="sort-modes" role="group" aria-label="컬렉션 정렬">
+            <button data-sort="ko" aria-pressed="false">한글순</button>
+            <button data-sort="en" aria-pressed="true">영어순</button>
+            <button data-sort="random" aria-pressed="false">랜덤</button>
+          </div>
+          <button id="reshuffle" class="text-button" data-icon="shuffle" hidden>다시 섞기</button>
+        </div>
+        <button id="add" class="text-button" data-icon="plus">동사 만들기</button>
+      </div>
+    </div>
     <p class="sr" role="status" id="list-status"></p>
     <div id="grid" class="grid"></div>
     <div class="load-row"><button id="more" class="secondary">카드 더 보기</button></div>

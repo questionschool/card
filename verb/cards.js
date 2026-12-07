@@ -10,7 +10,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "두 손을 펴고 받아들여 본다면, 지금 내 앞에 무엇이 있나요?",
     "action": "오늘 한 가지를 있는 그대로 두려면 무엇을 해 볼 수 있나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "지금 일어난 일과 그때 느낀 내 마음을 있는 그대로 인정한다."
   },
   {
     "id": "02",
@@ -23,7 +24,8 @@ const VERBS = [
     "group": "관계",
     "question": "다가가고 싶었지만 한 발짝 떨어져 있었던 사람은 누구인가요?",
     "action": "그 사람에게 처음 건넬 한마디는 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "먼저 인사를 건네며 나와 상대 사이의 거리를 한 걸음 좁힌다."
   },
   {
     "id": "03",
@@ -36,7 +38,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "이미 답을 안다고 생각한 순간, 어떤 질문을 놓쳤나요?",
     "action": "그 장면으로 돌아간다면 무엇을 물어보고 싶나요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "궁금한 것을 말로 꺼내 내가 미처 몰랐던 이야기를 듣는다."
   },
   {
     "id": "04",
@@ -49,7 +52,8 @@ const VERBS = [
     "group": "회복",
     "question": "오늘 숨을 짧게 쉬었던 순간, 내 몸은 무엇을 하고 있었나요?",
     "action": "편하게 숨을 고를 시간을 오늘 어디에 둘까요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "들숨과 날숨을 느끼며 흐트러진 호흡의 리듬을 되찾는다."
   },
   {
     "id": "05",
@@ -62,7 +66,8 @@ const VERBS = [
     "group": "관계",
     "question": "가까운 사람의 어떤 작은 성취를 함께 기뻐하고 싶나요?",
     "action": "그 기쁨을 어떤 말이나 행동으로 전할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "누군가 이룬 일을 알아보고 그 기쁨을 함께 누린다."
   },
   {
     "id": "06",
@@ -75,7 +80,8 @@ const VERBS = [
     "group": "도전",
     "question": "해 보고 싶다는 마음이 두려움보다 조금 앞섰던 순간은 언제인가요?",
     "action": "그 마음을 따라 오늘 시도할 수 있는 일은 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "해낼 수 있을지 모르는 일에 마음을 내어 한 발 내딛는다."
   },
   {
     "id": "07",
@@ -88,7 +94,8 @@ const VERBS = [
     "group": "도전",
     "question": "오래 익숙했던 방식 중 지금의 나에게 맞지 않는 것은 무엇인가요?",
     "action": "딱 한 번 다르게 해 본다면 무엇을 바꿀까요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "늘 하던 방식에서 한 가지를 골라 다르게 해 본다."
   },
   {
     "id": "08",
@@ -101,7 +108,8 @@ const VERBS = [
     "group": "성장",
     "question": "익숙해서 그냥 지나친 일 중 다시 살펴보고 싶은 것은 무엇인가요?",
     "action": "점검을 마쳤다는 것을 무엇으로 알 수 있을까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "지나온 과정과 결과를 짚어 보며 빠뜨린 곳을 찾는다."
   },
   {
     "id": "09",
@@ -114,7 +122,8 @@ const VERBS = [
     "group": "도전",
     "question": "여러 가능성을 열어 둔 채로 미루고 있는 선택이 있나요?",
     "action": "그 선택에서 가장 지키고 싶은 기준은 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "내게 중요한 기준을 세우고 여러 갈래 중 한 길을 고른다."
   },
   {
     "id": "10",
@@ -127,7 +136,8 @@ const VERBS = [
     "group": "관계",
     "question": "혼자 할 때와 함께할 때, 내가 할 수 있는 일이 어떻게 달라지나요?",
     "action": "어떤 일을 누구와 나눠 맡아 보고 싶나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "서로 잘하는 일을 보태 혼자서는 하기 어려운 일을 해낸다."
   },
   {
     "id": "11",
@@ -140,7 +150,8 @@ const VERBS = [
     "group": "관계",
     "question": "서로 만나면 뜻밖의 이야기가 시작될 두 사람은 누구인가요?",
     "action": "두 사람 사이에 어떤 공통점을 소개해 줄 수 있나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "따로 있던 사람이나 생각이 서로 닿을 자리를 마련한다."
   },
   {
     "id": "12",
@@ -153,7 +164,8 @@ const VERBS = [
     "group": "성장",
     "question": "중간에 손을 놓았어도 여전히 마음이 가는 일은 무엇인가요?",
     "action": "오늘 다시 이어 붙일 수 있는 가장 짧은 한 조각은 무엇인가요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "어제 해 둔 일에 오늘의 한 걸음을 보탠다."
   },
   {
     "id": "13",
@@ -166,7 +178,8 @@ const VERBS = [
     "group": "표현",
     "question": "최근 내 손으로 만들고 싶다고 느낀 것은 무엇인가요?",
     "action": "지금 곁에 있는 재료로 어떤 첫 작품을 만들 수 있을까요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "내 경험과 상상을 재료 삼아 세상에 없던 것을 만든다."
   },
   {
     "id": "14",
@@ -179,7 +192,8 @@ const VERBS = [
     "group": "도전",
     "question": "어떤 결정을 뒤로 미루느라 계속 마음을 쓰고 있나요?",
     "action": "결정할 때가 되었다는 것을 알려 줄 신호는 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "미뤄 둔 일의 방향을 정하고 그 결정에 따른 몫을 맡는다."
   },
   {
     "id": "15",
@@ -192,7 +206,8 @@ const VERBS = [
     "group": "표현",
     "question": "마음속에만 두었던 뜻을 한 문장으로 말한다면 무엇인가요?",
     "action": "누구 앞에서 그 문장을 소리 내어 읽고 싶나요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "마음속에 품은 뜻을 다른 사람에게 분명한 말로 밝힌다."
   },
   {
     "id": "16",
@@ -205,7 +220,8 @@ const VERBS = [
     "group": "성장",
     "question": "하루를 내 손으로 설계한다면 가장 먼저 자리를 내줄 일은 무엇인가요?",
     "action": "그 일을 위해 달력에 어느 시간을 비워 둘까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "원하는 모습을 그려 보고 거기까지 갈 순서와 방법을 짠다."
   },
   {
     "id": "17",
@@ -218,7 +234,8 @@ const VERBS = [
     "group": "관계",
     "question": "어느 대화에서 내 이야기와 상대의 이야기가 엇갈렸나요?",
     "action": "대화를 다시 연다면 어떤 말로 시작할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "서로의 말을 듣고 답하며 혼자서는 떠올리지 못한 생각을 만난다."
   },
   {
     "id": "18",
@@ -231,7 +248,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "늘 지나던 길에서 오늘 처음 눈에 들어온 것은 무엇인가요?",
     "action": "그 발견을 조금 더 들여다보려면 어디에 머무를까요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "익숙한 풍경에서 어제까지 보이지 않던 것을 찾아낸다."
   },
   {
     "id": "19",
@@ -244,7 +262,8 @@ const VERBS = [
     "group": "관계",
     "question": "가까운 사람이 들려준 이야기 중 아직 마음에 남은 대목은 무엇인가요?",
     "action": "그 대목에서 상대가 느낀 것을 어떻게 물어볼까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "그 사람의 자리에 서서 그때의 마음이 어땠을지 헤아린다."
   },
   {
     "id": "20",
@@ -257,7 +276,8 @@ const VERBS = [
     "group": "회복",
     "question": "오늘 내 일정에 빈칸이 하나 생긴다면 어떤 기분이 들까요?",
     "action": "그 빈칸을 위해 지금 덜어 낼 수 있는 일은 무엇인가요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "가득 찬 시간이나 공간에서 한 가지를 덜어 여백을 낸다."
   },
   {
     "id": "21",
@@ -270,7 +290,8 @@ const VERBS = [
     "group": "관계",
     "question": "곁에 있는 사람의 노력 중 내가 알아본 것은 무엇인가요?",
     "action": "그 사람이 한 일을 구체적으로 짚어 어떤 말을 전할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대가 들인 노력을 구체적으로 짚어 다시 해 볼 힘을 보탠다."
   },
   {
     "id": "22",
@@ -283,7 +304,8 @@ const VERBS = [
     "group": "도전",
     "question": "틀려도 괜찮다면 시험해 보고 싶은 생각은 무엇인가요?",
     "action": "무엇을 해 보면 그 생각에 대해 한 가지 더 알 수 있을까요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "궁금한 생각을 작게 시험해 보고 실제로 어떤 일이 일어나는지 살핀다."
   },
   {
     "id": "23",
@@ -296,7 +318,8 @@ const VERBS = [
     "group": "표현",
     "question": "나에게는 익숙하지만 다른 이에게는 낯선 것은 무엇인가요?",
     "action": "일상의 어떤 예를 들어 그것을 설명할 수 있을까요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "듣는 이에게 익숙한 말과 예를 골라 낯선 내용을 풀어 준다."
   },
   {
     "id": "24",
@@ -309,7 +332,8 @@ const VERBS = [
     "group": "표현",
     "question": "보여 주고 싶지만 아직 꺼내 놓지 않은 내 모습은 무엇인가요?",
     "action": "안심할 수 있는 누구에게 어느 만큼 드러내고 싶나요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "감춰 두었던 내 생각이나 감정을 말과 몸짓으로 꺼내 보인다."
   },
   {
     "id": "25",
@@ -322,7 +346,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "최근 자꾸 눈길을 피하게 되는 장면에는 무엇이 있나요?",
     "action": "그중 오늘 내가 마주할 준비가 된 부분은 어디까지인가요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "마음이 불편해도 지금 눈앞에서 벌어지는 일을 똑바로 본다."
   },
   {
     "id": "26",
@@ -335,7 +360,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "지금 이 순간 몸에서 가장 또렷한 감각은 무엇인가요?",
     "action": "그 감각에 잠시 주의를 기울이면 무엇이 달라지나요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "몸에 닿는 감각과 마음에 번지는 감정에 가만히 주의를 기울인다."
   },
   {
     "id": "27",
@@ -348,7 +374,8 @@ const VERBS = [
     "group": "성장",
     "question": "끝맺기를 기다리며 열린 채 남아 있는 일은 무엇인가요?",
     "action": "무엇까지 하면 충분히 마무리했다고 말할 수 있나요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "열어 둔 일의 마지막 손질을 끝내고 마침표를 찍는다."
   },
   {
     "id": "28",
@@ -361,7 +388,8 @@ const VERBS = [
     "group": "회복",
     "question": "지난 일 중 이제는 조금 다른 마음으로 바라보고 싶은 일이 있나요?",
     "action": "나의 속도와 경계를 지키며 오늘 할 수 있는 것은 무엇인가요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "상처가 남긴 마음을 돌보며 원망을 내 속도로 조금씩 놓아준다."
   },
   {
     "id": "29",
@@ -374,7 +402,8 @@ const VERBS = [
     "group": "관계",
     "question": "최근 누군가가 유난히 반가워했던 작은 것은 무엇인가요?",
     "action": "그 사람에게 어떤 시간이나 마음을 선물하고 싶나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대를 떠올리며 고른 물건이나 시간에 마음을 담아 건넨다."
   },
   {
     "id": "30",
@@ -387,7 +416,8 @@ const VERBS = [
     "group": "관계",
     "question": "누군가에게 도움이 필요하다고 느꼈던 순간은 언제였나요?",
     "action": "어떤 도움이 필요한지 상대에게 어떻게 확인할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대에게 필요한 것을 묻고 그가 하려는 일에 힘을 보탠다."
   },
   {
     "id": "31",
@@ -400,7 +430,8 @@ const VERBS = [
     "group": "성장",
     "question": "매번 조금씩 불편하지만 익숙해져 버린 것은 무엇인가요?",
     "action": "그 불편을 한 뼘 줄이기 위해 어디를 손볼까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "되풀이되는 불편을 찾아 생활이나 일의 한 부분을 더 낫게 고친다."
   },
   {
     "id": "32",
@@ -413,7 +444,8 @@ const VERBS = [
     "group": "관계",
     "question": "내가 좋아하는 자리에 누가 함께하면 좋을까요?",
     "action": "상대가 편하게 답할 수 있는 초대 문장을 어떻게 쓸까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "함께하고 싶은 사람에게 자리를 내고 와 주기를 청한다."
   },
   {
     "id": "33",
@@ -426,7 +458,8 @@ const VERBS = [
     "group": "성장",
     "question": "최근 누군가를 보며 나도 배우고 싶다고 느낀 것은 무엇인가요?",
     "action": "그 사람에게 첫 번째로 무엇을 물어볼까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "모르는 것을 묻고 익혀 어제는 못 하던 일을 할 수 있게 된다."
   },
   {
     "id": "34",
@@ -439,7 +472,8 @@ const VERBS = [
     "group": "관계",
     "question": "누군가의 말이 끝나기 전에 내 대답을 준비했던 순간이 있나요?",
     "action": "다음 대화에서 어떤 한마디를 끝까지 들어 보고 싶나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대가 말을 마칠 때까지 듣고 그가 전하려는 뜻을 짚어 본다."
   },
   {
     "id": "35",
@@ -452,7 +486,8 @@ const VERBS = [
     "group": "관계",
     "question": "요즘 소식을 직접 듣고 싶은 사람은 누구인가요?",
     "action": "서로에게 편한 만남을 어떻게 제안할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "시간을 내어 서로 얼굴을 마주하고 요즘의 삶을 나눈다."
   },
   {
     "id": "36",
@@ -465,7 +500,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "여러 소리와 알림 사이에서 내 주의를 끄는 것은 무엇인가요?",
     "action": "오늘 십 분 동안 무엇 하나에 주의를 기울일까요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "여러 자극 사이에서 지금 살피고 싶은 한 가지에 눈길을 둔다."
   },
   {
     "id": "37",
@@ -478,7 +514,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "최근 마음에 걸린 장면에서 실제로 보고 들은 것은 무엇인가요?",
     "action": "그 장면을 카메라에 담듯 묘사하면 어떤 모습인가요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "한 장면에 잠시 머물며 보이고 들리는 것을 자세히 살핀다."
   },
   {
     "id": "38",
@@ -491,7 +528,8 @@ const VERBS = [
     "group": "성장",
     "question": "머릿속에서 서로 뒤섞여 있는 일들은 무엇인가요?",
     "action": "종이 위에 옮긴다면 어떤 것끼리 묶고 싶나요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "뒤섞인 생각이나 일을 펼쳐 놓고 서로 관련 있는 것끼리 묶는다."
   },
   {
     "id": "39",
@@ -504,7 +542,8 @@ const VERBS = [
     "group": "회복",
     "question": "곧장 대답한 뒤 조금 더 기다릴 걸 싶었던 때는 언제인가요?",
     "action": "다음번에는 어떤 동작을 멈춤의 신호로 삼을까요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "말이나 행동을 잠깐 멈춰 다음 반응을 고를 틈을 만든다."
   },
   {
     "id": "40",
@@ -517,7 +556,8 @@ const VERBS = [
     "group": "성장",
     "question": "잘하고 싶어서 기꺼이 서툴러 볼 수 있는 일은 무엇인가요?",
     "action": "오늘 다섯 분 동안 어떤 동작 하나를 반복할까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "익히고 싶은 동작을 조금씩 되풀이하며 몸에 익힌다."
   },
   {
     "id": "41",
@@ -530,7 +570,8 @@ const VERBS = [
     "group": "성장",
     "question": "다가오는 일에서 마음에 걸리는 한 장면은 무엇인가요?",
     "action": "그 장면을 위해 미리 챙겨 둘 수 있는 것은 무엇인가요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "다가올 장면을 떠올리고 그때 쓸 도구와 시간을 미리 챙긴다."
   },
   {
     "id": "42",
@@ -543,7 +584,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "최근 읽은 글에서 나를 멈춰 세운 문장은 무엇인가요?",
     "action": "그 문장을 다시 읽으면 내 삶의 어떤 장면이 떠오르나요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "글을 따라가며 문장에 담긴 뜻을 내 경험과 연결해 본다."
   },
   {
     "id": "43",
@@ -556,7 +598,8 @@ const VERBS = [
     "group": "회복",
     "question": "지친 뒤 다시 나답게 느껴졌던 순간에 무엇이 있었나요?",
     "action": "그때 도움이 된 것 중 오늘 되찾을 수 있는 것은 무엇인가요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "나를 지치게 한 일을 돌아보고 기운을 되찾을 조건을 마련한다."
   },
   {
     "id": "44",
@@ -569,7 +612,8 @@ const VERBS = [
     "group": "알아차림",
     "question": "오늘의 한 장면을 다시 본다면 무엇을 더 자세히 보고 싶나요?",
     "action": "그 장면에서 알게 된 것을 내일 어떻게 써 보고 싶나요?",
-    "art": "planet"
+    "art": "planet",
+    "description": "지나온 장면을 다시 떠올려 그때의 선택과 마음을 살핀다."
   },
   {
     "id": "45",
@@ -582,7 +626,8 @@ const VERBS = [
     "group": "관계",
     "question": "혼자 감당하고 있지만 누군가와 나누고 싶은 일은 무엇인가요?",
     "action": "누구에게 어떤 도움을 구체적으로 요청할 수 있나요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "혼자 풀기 어려운 일을 꺼내고 필요한 도움을 구체적으로 청한다."
   },
   {
     "id": "46",
@@ -595,7 +640,8 @@ const VERBS = [
     "group": "관계",
     "question": "내 생각과 다른 선택을 한 사람이 떠오르나요?",
     "action": "그 사람의 선택을 존중한다는 것을 어떻게 표현할까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대가 소중히 여기는 것과 스스로 선택할 권리를 귀하게 여긴다."
   },
   {
     "id": "47",
@@ -608,7 +654,8 @@ const VERBS = [
     "group": "회복",
     "question": "몸이 쉬고 싶다는 것을 나는 어떤 신호로 알아차리나요?",
     "action": "오늘 온전히 쉴 수 있도록 무엇을 잠시 내려놓을까요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "하던 일을 내려놓고 몸과 마음이 느슨해질 시간을 갖는다."
   },
   {
     "id": "48",
@@ -621,7 +668,8 @@ const VERBS = [
     "group": "관계",
     "question": "공동의 자리를 조용히 지탱해 온 사람은 누구인가요?",
     "action": "그 사람이 맡아 온 일 중 오늘 내가 할 수 있는 일은 무엇인가요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "함께 쓰는 자리에서 누군가에게 필요한 일을 기꺼이 맡는다."
   },
   {
     "id": "49",
@@ -634,7 +682,8 @@ const VERBS = [
     "group": "관계",
     "question": "내가 가진 것 중 나눌수록 더 넉넉해지는 것은 무엇인가요?",
     "action": "오늘 누구와 그것을 어떤 방식으로 나눌까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "내게 있는 시간이나 재능, 가진 것의 일부를 다른 이와 함께 쓴다."
   },
   {
     "id": "50",
@@ -647,7 +696,8 @@ const VERBS = [
     "group": "표현",
     "question": "여러 번 설명했지만 직접 보여 주고 싶은 것은 무엇인가요?",
     "action": "상대가 한눈에 이해할 만한 작은 시범은 어떤 모습인가요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "말로 전하던 생각을 눈앞에서 볼 수 있는 행동이나 모양으로 옮긴다."
   },
   {
     "id": "51",
@@ -660,7 +710,8 @@ const VERBS = [
     "group": "회복",
     "question": "요즘 필요 이상으로 복잡하게 하고 있는 일은 무엇인가요?",
     "action": "과정 하나를 덜어 내도 남는 핵심은 무엇인가요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "복잡한 과정에서 꼭 필요한 것을 가려내고 나머지를 덜어 낸다."
   },
   {
     "id": "52",
@@ -673,7 +724,8 @@ const VERBS = [
     "group": "표현",
     "question": "오늘의 내 기분을 닮은 노래는 무엇인가요?",
     "action": "그 노래의 어느 대목을 소리 내어 불러 보고 싶나요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "마음에 맴도는 감정과 이야기를 목소리와 가락에 실어 부른다."
   },
   {
     "id": "53",
@@ -686,7 +738,8 @@ const VERBS = [
     "group": "도전",
     "question": "한 덩어리로 커 보이는 문제에는 어떤 작은 일들이 들어 있나요?",
     "action": "그중 지금 내 손이 닿는 한 가지는 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "엉킨 문제를 풀 수 있는 크기로 나누고 한 부분부터 손을 댄다."
   },
   {
     "id": "54",
@@ -699,7 +752,8 @@ const VERBS = [
     "group": "표현",
     "question": "최근 한 번 더 삼켰던 말은 무엇인가요?",
     "action": "그 말을 내 목소리로 전한다면 첫 문장은 무엇인가요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "내 생각이나 바람에 알맞은 말을 찾아 내 목소리로 전한다."
   },
   {
     "id": "55",
@@ -712,7 +766,8 @@ const VERBS = [
     "group": "도전",
     "question": "오래 생각해 왔지만 아직 첫 장을 열지 않은 일은 무엇인가요?",
     "action": "오늘 오 분 안에 시작했다는 흔적을 어떻게 남길까요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "생각해 온 일을 지금 할 수 있는 첫 행동으로 옮긴다."
   },
   {
     "id": "56",
@@ -725,7 +780,8 @@ const VERBS = [
     "group": "표현",
     "question": "함께하는 일에 더하고 싶은 생각은 무엇인가요?",
     "action": "상대가 자신의 의견을 보태도록 어떻게 제안할까요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "함께 해 볼 방법을 꺼내 놓고 상대가 의견을 보탤 자리를 둔다."
   },
   {
     "id": "57",
@@ -738,7 +794,8 @@ const VERBS = [
     "group": "성장",
     "question": "어떤 공간이 정돈되면 내 하루가 조금 편해질까요?",
     "action": "자주 쓰는 물건 하나에 어떤 자리를 정해 줄까요?",
-    "art": "sprout"
+    "art": "sprout",
+    "description": "흩어진 물건을 쓰기 좋은 제자리에 놓아 다음 일을 수월하게 한다."
   },
   {
     "id": "58",
@@ -751,7 +808,8 @@ const VERBS = [
     "group": "관계",
     "question": "누군가를 믿고 맡겼을 때 예상 밖으로 좋았던 경험이 있나요?",
     "action": "이번에는 어디까지 맡기고 언제 이야기를 나눌까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "상대의 판단을 믿고 맡긴 일을 스스로 해낼 자리를 내준다."
   },
   {
     "id": "59",
@@ -764,7 +822,8 @@ const VERBS = [
     "group": "도전",
     "question": "결과를 미리 짐작하느라 지나쳤던 기회는 무엇인가요?",
     "action": "직접 해 보아야만 알 수 있는 것은 무엇인가요?",
-    "art": "plane"
+    "art": "plane",
+    "description": "가능성이 궁금한 일에 직접 손을 대어 어떤 일이 생기는지 본다."
   },
   {
     "id": "60",
@@ -777,7 +836,8 @@ const VERBS = [
     "group": "회복",
     "question": "내가 재촉하고 있는 일에는 원래 얼마만큼의 시간이 필요할까요?",
     "action": "기다리는 동안 나는 무엇을 돌볼 수 있을까요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "결과가 무르익거나 상대가 준비될 때까지 필요한 시간을 내준다."
   },
   {
     "id": "61",
@@ -790,7 +850,8 @@ const VERBS = [
     "group": "회복",
     "question": "최근에 걸으며 생각이 달라졌던 길은 어디인가요?",
     "action": "오늘은 어디까지 어떤 속도로 걷고 싶나요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "두 발로 길을 옮겨 가며 내 몸의 속도와 주변 풍경을 느낀다."
   },
   {
     "id": "62",
@@ -803,7 +864,8 @@ const VERBS = [
     "group": "관계",
     "question": "낯선 자리에 갔을 때 나를 편하게 해 준 행동은 무엇이었나요?",
     "action": "오늘 처음 오는 사람에게 어떤 자리를 내어 줄까요?",
-    "art": "hands"
+    "art": "hands",
+    "description": "낯선 이가 편히 머물 수 있도록 반갑게 맞고 자리를 내어 준다."
   },
   {
     "id": "63",
@@ -816,7 +878,8 @@ const VERBS = [
     "group": "회복",
     "question": "한 걸음 물러서면 넓게 보일 것 같은 상황은 무엇인가요?",
     "action": "잠시 거리를 두기 위해 어떤 말을 건넬 수 있나요?",
-    "art": "shell"
+    "art": "shell",
+    "description": "한 걸음 뒤로 나와 내가 있던 자리와 상황을 넓게 바라본다."
   },
   {
     "id": "64",
@@ -829,6 +892,17 @@ const VERBS = [
     "group": "표현",
     "question": "오늘이 지나도 기억하고 싶은 한 장면은 무엇인가요?",
     "action": "그 장면의 소리나 표정을 어떤 한 문장에 담을까요?",
-    "art": "sun"
+    "art": "sun",
+    "description": "사라지기 전에 한 장면의 말과 표정, 내 생각을 글로 남긴다."
   }
 ];
+
+
+// The six palette names also identify the illustrations available to personal cards.
+const builtInIllustrations = new Map(VERBS.map(({id, en}) => [
+  id, 'assets/verbs/' + id + '-' + en.toLowerCase() + '.png'
+]));
+
+function cardIllustrationPath(card) {
+  return builtInIllustrations.get(card.id) || 'assets/' + card.art + '.png';
+}

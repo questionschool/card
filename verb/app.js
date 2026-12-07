@@ -57,12 +57,75 @@ function notify(message){
   const toast=$('toast');toast.textContent=message;toast.classList.add('show');
   clearTimeout(notificationTimer);notificationTimer=setTimeout(()=>toast.classList.remove('show'),3000);
 }
+const sortLabels = {ko: '한글순', en: '영어순', random: '랜덤'};
+const korean = new Intl.Collator('ko', {sensitivity: 'base', numeric: true});
+const english = new Intl.Collator('en', {sensitivity: 'base', numeric: true});
+function preferredOrder() {
+  const value = read('collection-order','en');
+  return Object.hasOwn(sortLabels,value) ? value : 'en';
+}
+let collectionOrder = preferredOrder();
+let randomRanks = new Map();
+
+function shuffleDeck(cards) {
+  const ids = cards.map(card => card.id);
+  for (let i = ids.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [ids[i], ids[j]] = [ids[j], ids[i]];
+  }
+  return new Map(ids.map((id, index) => [id, index]));
+}
+
+function sortCollection(matches, cards) {
+  if (collectionOrder === 'random') {
+    if (cards.length !== randomRanks.size || cards.some(card => !randomRanks.has(card.id))) {
+      randomRanks = shuffleDeck(cards);
+    }
+    matches.sort((a, b) => randomRanks.get(a.id) - randomRanks.get(b.id));
+    return;
+  }
+  matches.sort((a, b) => {
+    if (collectionOrder === 'en') {
+      const hasA = Boolean(a.en), hasB = Boolean(b.en);
+      if (hasA !== hasB) return hasA ? -1 : 1;
+      const englishOrder = english.compare(a.en || '', b.en || '');
+      if (englishOrder) return englishOrder;
+    }
+    return korean.compare(a.verb, b.verb) || Number(a.id) - Number(b.id);
+  });
+}
+
+function changeOrder(mode, reshuffle = false) {
+  if (mode === collectionOrder && !reshuffle) return;
+  const oldFirst = $('grid').querySelector('[data-open]')?.dataset.open;
+  collectionOrder = mode;
+  if (!reshuffle) persist('collection-order',mode);
+  if (mode === 'random') randomRanks = shuffleDeck(list());
+  limit = 12;
+  render();
+  if (mode === 'random') {
+    const [first, second] = $('grid').querySelectorAll('[data-open]');
+    if (second && first.dataset.open === oldFirst) {
+      const other = second.dataset.open;
+      const rank = randomRanks.get(oldFirst);
+      randomRanks.set(oldFirst, randomRanks.get(other));
+      randomRanks.set(other, rank);
+      render();
+    }
+  }
+}
+
+function collectionDescription(card) {
+  if (card.description) return card.description;
+  if (card.shadow) return card.shadow + ' ' + card.practice + '.';
+  return '내가 실천하고 싶은 행동을 담아 만든 동사 카드다.';
+}
 function tile(c){
   return '<article class="tile art-'+c.art+'"><button class="tile-main" data-open="'+c.id+'" aria-label="'+esc(c.verb)+' 질문 카드 열기">'+
     '<span class="tile-top"><span class="number">NO. '+c.id+'</span><span class="tag">'+esc(c.group)+'</span></span>'+
-    '<i class="art tile-art" aria-hidden="true" style="--art:url(assets/'+c.art+'.png)"></i>'+
+    '<i class="art tile-art" aria-hidden="true" style="--art:url('+cardIllustrationPath(c)+')"></i>'+
     '<span class="tile-words"><strong class="tile-title">'+esc(display(c))+'</strong><span class="tile-en" lang="en">'+esc(en(c))+'</span></span>'+
-    '<span class="tile-question">'+esc(c.question)+'</span></button>'+
+    '<span class="tile-caption">'+esc(drawer ? c.question : collectionDescription(c))+'</span></button>'+
     '<button class="mark" data-mark="'+c.id+'" aria-label="'+esc(c.verb)+' 북마크" aria-pressed="'+saved.includes(c.id)+'">'+icon('bookmark')+'</button></article>';
 }
 function filters(){
@@ -72,7 +135,13 @@ function render(){
   const cards=list(),myCards=cards.filter(c=>inDrawer(c.id));
   const source=drawer?myCards:cards;
   const term=query.trim().toLocaleLowerCase('ko');
-  const matches=source.filter(c=>(group==='전체'||c.group===group)&&[c.verb,c.practice,c.en,c.question,c.hanja,c.group].join(' ').toLocaleLowerCase('ko').includes(term));
+  const matches=source.filter(c=>(group==='전체'||c.group===group)&&[c.verb,c.practice,c.en,c.description,c.question,c.hanja,c.group].join(' ').toLocaleLowerCase('ko').includes(term));
+  if (!drawer) sortCollection(matches,cards);
+  $('ordering').hidden = drawer;
+  $('reshuffle').hidden = collectionOrder !== 'random';
+  $('reshuffle').disabled = matches.length < 2;
+  $('ordering').querySelectorAll('[data-sort]').forEach(button =>
+    button.setAttribute('aria-pressed',button.dataset.sort === collectionOrder));
   $('hero').hidden=drawer;$('collection').classList.toggle('drawer-view',drawer);
   $('collection-title').textContent=drawer?'내 서랍':'동사 카드 컬렉션';
   $('collection-count').textContent=source.length;$('saved-count').textContent=myCards.length;
@@ -86,7 +155,7 @@ function render(){
   }
   $('more').hidden=matches.length<=limit;
   $('more').textContent='카드 더 보기 ('+Math.min(limit,matches.length)+' / '+matches.length+')';
-  $('list-status').textContent=(drawer?'내 서랍':'컬렉션')+' · '+matches.length+'장의 카드';
+  $('list-status').textContent=(drawer?'내 서랍':'컬렉션 · '+sortLabels[collectionOrder])+' · '+matches.length+'장의 카드';
   filters();
 }
 function changeView(next,writeHash=true){
@@ -118,7 +187,7 @@ function detail(c,fromDraw=false){
   const root=$('detail');
   root.innerHTML=header(fromDraw?'오늘 뽑은 동사':esc(c.verb)+' · 질문 카드','detail-title')+
   '<div class="detail-body"><div class="detail-aside"><div class="portrait art-'+c.art+'"><div class="portrait-top"><span class="number">NO. '+c.id+'</span><span>'+esc(c.group)+'</span></div>'+
-  '<i class="art" style="--art:url(assets/'+c.art+'.png)"></i><strong>'+esc(display(c))+'</strong><span class="portrait-em">'+esc(en(c))+'</span><div class="portrait-bottom"><span>Life Verb</span><span class="portrait-hanja">'+esc(c.hanja)+'</span></div></div>'+
+  '<i class="art" style="--art:url('+cardIllustrationPath(c)+')"></i><strong>'+esc(display(c))+'</strong><span class="portrait-em">'+esc(en(c))+'</span><div class="portrait-bottom"><span>Life Verb</span><span class="portrait-hanja">'+esc(c.hanja)+'</span></div></div>'+
   (prefs.shadow&&c.shadow?'<p class="source-line">'+esc(c.shadow)+' '+esc(c.practice)+'.</p>':'')+
   '<div class="detail-controls"><button class="icon-label" id="detail-save" aria-pressed="'+saved.includes(c.id)+'">'+icon('bookmark')+(saved.includes(c.id)?'북마크 해제':'북마크')+'</button>'+
   (VERBS.some(v=>v.id===c.id)?'<button class="icon-label" id="share">'+icon('link')+'링크 복사</button>':'<button class="warn" id="remove-custom">카드 삭제</button>')+'</div></div>'+
@@ -161,6 +230,7 @@ function addForm(){
   showUtility('내 동사 만들기','<form id="new-card"><label class="field"><span>동사</span><input name="verb" maxlength="16" required placeholder="예: 물들이다"></label>'+
   '<label class="field"><span>영어 동사 (선택)</span><input name="en" maxlength="24" placeholder="Color"></label>'+
   '<label class="field"><span>주제</span><select name="group">'+groups.map(g=>'<option>'+g+'</option>').join('')+'</select></label>'+
+  '<label class="field"><span>컬렉션에 표시할 설명 (선택)</span><textarea name="description" maxlength="140" placeholder="이 동사가 어떤 행동을 뜻하는지 한 문장으로 적어 주세요."></textarea></label>'+
   '<label class="field"><span>돌아보는 질문</span><textarea name="question" required maxlength="140" placeholder="이 동사로 어떤 이야기를 열고 싶나요?"></textarea></label>'+
   '<label class="field"><span>오늘의 실천 질문 (선택)</span><textarea name="action" maxlength="140" placeholder="오늘 어떤 행동으로 옮겨 볼까요?"></textarea></label>'+
   '<button class="primary wide" type="submit">카드 만들기</button><p class="note-help">직접 만든 카드는 이 브라우저에 저장됩니다.</p></form>');
@@ -193,6 +263,11 @@ async function exportAll(){
   }catch{notify('카드 묶음을 만들지 못했습니다. 잠시 후 다시 시도해 주세요.');}
   finally{exporting=false;if($('zip')){$('zip').disabled=false;$('zip').textContent='전체 카드 ZIP ('+list().length+'장)';}}
 }
+$('ordering').addEventListener('click',event=>{
+  const button=event.target.closest('[data-sort]');
+  if(button) changeOrder(button.dataset.sort);
+});
+$('reshuffle').onclick=()=>changeOrder('random',true);
 $('chips').onclick=e=>{const g=e.target.closest('[data-group]');if(g){group=g.dataset.group;limit=12;render();$('chips').querySelector('[aria-pressed=true]').focus({preventScroll:true});}};
 $('search').oninput=e=>{query=e.target.value;limit=12;render();};
 $('more').onclick=()=>{const previous=limit;limit+=12;render();$('grid').querySelectorAll('.tile-main')[previous]?.focus({preventScroll:true});};
@@ -245,6 +320,7 @@ $('detail').addEventListener('close',()=>{
 window.addEventListener('popstate',()=>changeView(location.hash==='#drawer',false));
 window.addEventListener('storage',e=>{
   if(!e.key?.startsWith(keyPrefix))return;
+  if(e.key===keyPrefix+'collection-order')collectionOrder=preferredOrder();
   saved=read('saved',[]);notes=read('notes',{});custom=read('custom',legacy());prefs={...prefs,...read('prefs',{})};render();
 });
 render();
