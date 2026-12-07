@@ -2,6 +2,7 @@
 
 GitHub Pages에서 동작하는 정적 카드 모음입니다. CNAME: card.questionschool.net.
 
+- [인생 동사 카드](https://card.questionschool.net/verb/) (`verb/`)에서 64개의 동사와 128개의 질문을 탐색하고 개인 기록을 이 브라우저에 저장할 수 있습니다.
 - `oneword.html`: 올해의 한 단어. 이름·별칭 입장, 2026·2027 단어 기록, 공개 목록과 하트 지지.
 - `oneword/`: 올해의 한 단어 정적 자산과 공유 썸네일.
 - `backend/oneword/`: 구글 시트 DB용 Apps Script 코드와 운영 안내.
