@@ -12,10 +12,11 @@
   <meta property="og:image" content="https://card.questionschool.net/verb/assets/share.jpg?v=art64">
   <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=art64">
+  <link rel="stylesheet" href="style.css?v=questions1">
   <script src="cards.js?v=art64" defer></script>
   <script src="export.js?v=art64" defer></script>
-  <script src="app.js?v=art64" defer></script>
+  <script src="question-editing.js?v=1" defer></script>
+  <script src="app.js?v=questions1" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">카드 목록으로 이동</a>
@@ -67,7 +68,10 @@
     <div class="load-row"><button id="more" class="secondary">카드 더 보기</button></div>
   </section>
 </main>
-<footer class="shell"><span>Play Your Life Verb</span><a href="../">질문예술학교 · 모두의 질문 카드</a></footer>
+<footer class="shell">
+  <span>Play Your Life Verb</span>
+  <div class="footer-links"><a href="../">질문예술학교 · 모두의 질문 카드</a><button id="admin-login" data-icon="lock">관리자 로그인</button></div>
+</footer>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 <dialog id="utility" class="utility" aria-labelledby="utility-title"></dialog>
 <div role="status" id="toast" class="toast"></div>

@@ -1,6 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const icons = {
+ pencil:'<path d="m14.5 5.5 4 4M3 21l4.6-1.1L20 7.5a2.8 2.8 0 0 0-4-4L3.9 15.9z"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/>',
  layers:'<rect x="7" y="5" width="13" height="16" rx="2"/><path d="m5 17-2-13a2 2 0 0 1 2-2l10 1"/>',
  bookmark:'<path d="M6 4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17l-6-4-6 4z"/>',
  help:'<circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.4 2.1c-1.3.8-1.8 1.3-1.8 2.7m0 2.8h.01"/>',
@@ -43,7 +45,7 @@ if(!Array.isArray(custom)) custom=[];
 custom=custom.filter(c=>c&&/^\d+$/.test(c.id)&&+c.id>64&&groups.includes(c.group)&&groupArts.includes(c.art)&&typeof c.verb==='string'&&typeof c.question==='string');
 if(!Array.isArray(saved))saved=[];
 if(!notes||typeof notes!=='object'||Array.isArray(notes))notes={};
-const list=()=>[...VERBS,...custom];
+const list=()=>[...VERBS,...custom].map(QuestionEditing.resolve);
 const getCard=id=>list().find(c=>c.id===id);
 const display=c=>prefs.statement?c.practice:c.verb;
 const en=c=>String(c.en||'').toLowerCase().replace(/^./,a=>a.toUpperCase());
@@ -178,6 +180,13 @@ function rememberDraft() {
   if(!current||!$('answer'))return;
   formDrafts.set(current.id,{answer:$('answer').value,action:$('action').value});
 }
+function promptLabel(card,field,inputId,title) {
+  const personal = QuestionEditing.hasPersonal(card.id,field);
+  return '<div class="prompt-heading"><span class="over">'+title+'</span>'+
+    '<span class="personal-label" data-personal="'+field+'" '+(personal?'':'hidden')+'>내 질문</span>'+
+    '<button type="button" class="edit-prompt" data-edit-prompt="'+field+'" aria-label="'+title+' 수정" title="'+title+' 수정">'+icon('pencil')+'</button></div>'+
+    '<label for="'+inputId+'"><span class="prompt" data-prompt="'+field+'" style="display:block">'+esc(card[field])+'</span></label>';
+}
 function detail(c,fromDraw=false){
   if(!c)return;
   if($('detail').open)rememberDraft();
@@ -191,13 +200,14 @@ function detail(c,fromDraw=false){
   (prefs.shadow&&c.shadow?'<p class="source-line">'+esc(c.shadow)+' '+esc(c.practice)+'.</p>':'')+
   '<div class="detail-controls"><button class="icon-label" id="detail-save" aria-pressed="'+saved.includes(c.id)+'">'+icon('bookmark')+(saved.includes(c.id)?'북마크 해제':'북마크')+'</button>'+
   (VERBS.some(v=>v.id===c.id)?'<button class="icon-label" id="share">'+icon('link')+'링크 복사</button>':'<button class="warn" id="remove-custom">카드 삭제</button>')+'</div></div>'+
-  '<div><label for="answer"><span class="over">돌아보는 질문</span><span class="prompt" style="display:block">'+esc(c.question)+'</span></label>'+
+  '<div>'+promptLabel(c,'question','answer','돌아보는 질문')+
   '<textarea class="entry" id="answer" maxlength="3000" placeholder="떠오른 장면을 적어 보세요.">'+esc(record.answer)+'</textarea>'+
-  '<label for="action"><span class="over">오늘의 실천</span><span class="prompt" style="display:block">'+esc(c.action)+'</span></label>'+
+  promptLabel(c,'action','action','오늘의 실천')+
   '<textarea class="entry" id="action" maxlength="3000" placeholder="내가 해 볼 작은 행동은…">'+esc(record.action)+'</textarea>'+
   '<button class="primary" id="record">'+icon('save')+'기록 저장</button><p class="note-help">기록은 지금 사용하는 브라우저의 내 서랍에 저장됩니다.</p><p class="dialog-status" role="status"></p></div></div>'+
   '<div class="detail-foot"><button class="text-button" id="again">'+icon('shuffle')+'다른 동사 뽑기</button><div class="action-line"><button class="text-button" data-export="verb">'+icon('download')+'동사 PNG</button><button class="text-button" data-export="question">'+icon('download')+'질문 PNG</button></div></div>';
   if(!root.open)root.showModal();root.scrollTop=0;
+  QuestionEditing.refresh(true).catch(()=>{});
   root.querySelector('[data-close]').focus({preventScroll:true});
 }
 function draw(){
@@ -282,6 +292,7 @@ $('guide').onclick=()=>showUtility('이용 안내','<ol><li><b>동사를 골라�
 $('settings').onclick=settings;$('add').onclick=addForm;
 $('detail').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.editPrompt)QuestionEditing.openEditor(current.id,b.dataset.editPrompt);
   if(b.id==='again')draw();
   if(b.id==='detail-save')mark(current.id);
   if(b.id==='record')saveRecord();
@@ -300,7 +311,7 @@ $('utility').addEventListener('click',e=>{
   if(b.dataset.special)singleExport(b,b.dataset.special,null);
   if(b.id==='confirm-remove'){
     const id=current.id,next=custom.filter(c=>c.id!==id),nextSaved=saved.filter(s=>s!==id),nextNotes={...notes};delete nextNotes[id];
-    if(!persist('notes',nextNotes)||!persist('saved',nextSaved)||!persist('custom',next))return;
+    if(!QuestionEditing.forgetCard(id)||!persist('notes',nextNotes)||!persist('saved',nextSaved)||!persist('custom',next))return;
     custom=next;saved=nextSaved;notes=nextNotes;formDrafts.delete(id);current=null;$('utility').close();$('detail').close();render();notify('직접 만든 카드를 삭제했습니다.');
   }
 });
@@ -320,9 +331,11 @@ $('detail').addEventListener('close',()=>{
 window.addEventListener('popstate',()=>changeView(location.hash==='#drawer',false));
 window.addEventListener('storage',e=>{
   if(!e.key?.startsWith(keyPrefix))return;
+  QuestionEditing.storageChange(e.key);
   if(e.key===keyPrefix+'collection-order')collectionOrder=preferredOrder();
   saved=read('saved',[]);notes=read('notes',{});custom=read('custom',legacy());prefs={...prefs,...read('prefs',{})};render();
 });
+QuestionEditing.initialize();
 render();
 const shared=getCard(new URLSearchParams(location.search).get('card'));
 if(shared)detail(shared);
