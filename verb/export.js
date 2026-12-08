@@ -73,7 +73,11 @@ const CardExport = (() => {
       ctx.fillStyle='#685376';ctx.font='600 30px sans-serif';ctx.fillText('Play Your Life Verb',80,110);
       if (card) await drawIllustration(ctx,card,600,268,235,174);
       ctx.fillStyle='#302733';ctx.textAlign='center';
-      block(ctx,card?.question || '당신의 삶을 변화시킬 인생 동사는 무엇인가?',600,card ? 556 : 486,990,card ? 360 : 510,67);
+      block(ctx,card?.question || '당신의 삶을 변화시킬 일생동사는 무엇인가?',600,card ? 556 : 486,990,card ? 360 : 510,67);
+      if (!card) {
+        ctx.fillStyle='#685376';ctx.font='500 34px sans-serif';
+        ctx.fillText('日生動詞 : 빛나는 삶을 위한 움직임',600,745);
+      }
       ctx.textAlign='left';ctx.fillStyle='#5e5162';ctx.font='700 31px VerbMyeongjo';
       ctx.fillText(card?.verb || '여는 질문',80,1030);
       ctx.font='24px sans-serif';ctx.fillText('질문예술학교 · questionschool.net',80,1090);

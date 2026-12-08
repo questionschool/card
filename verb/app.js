@@ -272,7 +272,7 @@ async function copyLink(url,title){
 $('share-site').onclick=async()=>{
   const url=new URL('./',location.href);
   if(navigator.share){
-    try{await navigator.share({title:'인생 동사 카드',url:url.href});CollectionActivity.sync(true);return;}
+    try{await navigator.share({title:'일생동사 카드',text:'日生動詞 : 빛나는 삶을 위한 움직임',url:url.href});CollectionActivity.sync(true);return;}
     catch(error){if(error.name==='AbortError')return;}
   }
   await copyLink(url,'사이트 링크');
