@@ -47,3 +47,22 @@ test('repeated unsuccessful logins are throttled',async()=>{
   for(let i=0;i<8;i++)assert.equal((await worker.fetch(req(),env)).status,401);
   assert.equal((await worker.fetch(req(),env)).status,429);
 });
+
+test('activity counts each browser and its first share once, in either event order',async()=>{
+  const env=environment('');
+  const url='https://example.test/api/stats';
+  const counts=async()=> (await worker.fetch(new Request(url),env)).json();
+  const post=(browser,event,origin='https://card.questionschool.net')=>worker.fetch(new Request(url,{
+    method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify({browser,event})
+  }),env);
+  const a=crypto.randomUUID(), b=crypto.randomUUID();
+  assert.deepEqual(await counts(),{visitors:0,sharers:0});
+  assert.equal((await post(a,'visit','https://example.org')).status,403);
+  assert.equal((await post('invalid','visit')).status,400);
+  assert.equal((await post(a,'download')).status,400);
+  await Promise.all([post(a,'visit'),post(a,'visit')]);
+  assert.deepEqual(await counts(),{visitors:1,sharers:0});
+  await Promise.all([post(a,'share'),post(a,'share'),post(b,'share')]);
+  await post(b,'visit');
+  assert.deepEqual(await counts(),{visitors:2,sharers:2});
+});

@@ -44,6 +44,22 @@ async function handle(request, env) {
   const origin = request.headers.get('Origin');
   if (origin && origin !== SITE_ORIGIN) return reply({error:'origin'},403);
   if (method === 'OPTIONS') return reply(null,204);
+  if (path === '/api/stats') {
+    if (method === 'POST') {
+      if (origin !== SITE_ORIGIN) return reply({error:'origin'},403);
+      const body = await readJson(request);
+      if (!['visit','share'].includes(body?.event) || typeof body.browser !== 'string' ||
+          !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(body.browser)) {
+        return reply({error:'invalid_event'},400);
+      }
+      await env.DB.prepare(`INSERT INTO collection_visitor(browser_hash,shared) VALUES(?,?)
+        ON CONFLICT(browser_hash) DO UPDATE SET shared=1
+        WHERE excluded.shared=1 AND collection_visitor.shared=0`)
+        .bind(await digest(body.browser),body.event==='share'?1:0).run();
+    } else if (method !== 'GET') return reply({error:'method'},405);
+    return reply(await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM collection_visitor) AS visitors,
+      (SELECT COUNT(*) FROM collection_visitor WHERE shared=1) AS sharers`).first());
+  }
   if (path === '/api/questions' && method === 'GET') {
     const rows = await env.DB.prepare('SELECT card_id AS id, field, text, revision FROM question_text ORDER BY card_id, field').all();
     return reply({questions:rows.results});

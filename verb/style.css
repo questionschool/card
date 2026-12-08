@@ -19,3 +19,7 @@ dialog{color:var(--ink);border:1px solid #dbd6dd;border-radius:18px;padding:0;ba
 
 .footer-links,.footer-links button,.prompt-heading,.edit-prompt{display:flex;align-items:center}.footer-links{gap:18px;flex-wrap:wrap}.footer-links button{gap:5px;font-size:.84rem;color:var(--muted);padding:8px 0}.footer-links button:hover{color:var(--accent)}.footer-links .ico{width:15px;height:15px}.prompt-heading{gap:7px;margin:0 0 5px;min-height:30px}.prompt-heading .over{margin:0}.edit-prompt{width:32px;height:32px;justify-content:center;border:1px solid #d8cfdf;background:#f6f2f8;border-radius:50%;color:var(--accent);margin-left:auto}.edit-prompt:hover{background:#e8deef}.edit-prompt .ico{width:15px;height:15px}.personal-label{font-size:.74rem;color:var(--accent);background:#efe8f4;border-radius:4px;padding:2px 5px}.editor-actions{margin:16px 0 10px}.editor-context{margin:0 0 12px}.utility-content .note-help{font-size:.87rem}#prompt-form textarea{resize:vertical;min-height:98px}
 @media(max-width:580px){footer.shell{gap:8px;flex-wrap:wrap}.footer-links{gap:10px}.edit-prompt{width:35px;height:35px}}
+
+.footer-info{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px}
+.activity-counts{font:400 .875rem/1.5 var(--sans,sans-serif);color:var(--muted);white-space:nowrap}
+.activity-counts strong{font-weight:600;font-variant-numeric:tabular-nums}

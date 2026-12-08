@@ -19,11 +19,12 @@
   <meta name="twitter:image:alt" content="인생 동사 카드와 앱을 여는 QR 코드">
   <meta property="og:type" content="website">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=questions1">
+  <link rel="stylesheet" href="style.css?v=activity1">
   <script src="cards.js?v=art64" defer></script>
   <script src="export.js?v=art64" defer></script>
-  <script src="question-editing.js?v=1" defer></script>
-  <script src="app.js?v=questions1" defer></script>
+  <script src="question-editing.js?v=activity1" defer></script>
+  <script src="activity.js?v=1" defer></script>
+  <script src="app.js?v=random-entry-stats1" defer></script>
 </head>
 <body>
 <a class="skip" href="#collection">카드 목록으로 이동</a>
@@ -62,10 +63,10 @@
         <div id="ordering" class="ordering">
           <div class="sort-modes" role="group" aria-label="컬렉션 정렬">
             <button data-sort="ko" aria-pressed="false">한글순</button>
-            <button data-sort="en" aria-pressed="true">영어순</button>
-            <button data-sort="random" aria-pressed="false">랜덤</button>
+            <button data-sort="en" aria-pressed="false">영어순</button>
+            <button data-sort="random" aria-pressed="true">랜덤</button>
           </div>
-          <button id="reshuffle" class="text-button" data-icon="shuffle" hidden>다시 섞기</button>
+          <button id="reshuffle" class="text-button" data-icon="shuffle">다시 섞기</button>
         </div>
         <button id="add" class="text-button" data-icon="plus">동사 만들기</button>
       </div>
@@ -76,8 +77,10 @@
   </section>
 </main>
 <footer class="shell">
-  <span>Play Your Life Verb</span>
-  <div class="footer-links"><a href="assets/share-qr-square.png" download="인생-동사-카드-QR-정사각형.png">QR 공유 이미지 저장</a><a href="../">질문예술학교 · 모두의 질문 카드</a><button id="admin-login" data-icon="lock">관리자 로그인</button></div>
+  <div class="footer-info"><span>Play Your Life Verb</span>
+    <span class="activity-counts" aria-live="polite" title="이 브라우저의 첫 방문과 첫 공유를 각각 한 번 집계합니다.">방문자 <strong id="visitor-count">—</strong> · 공유자 <strong id="sharer-count">—</strong></span>
+  </div>
+  <div class="footer-links"><button id="share-site" data-icon="link">사이트 공유</button><a href="assets/share-qr-square.png" download="인생-동사-카드-QR-정사각형.png">QR 공유 이미지 저장</a><a href="../">질문예술학교 · 모두의 질문 카드</a><button id="admin-login" data-icon="lock">관리자 로그인</button></div>
 </footer>
 <dialog id="detail" aria-labelledby="detail-title"></dialog>
 <dialog id="utility" class="utility" aria-labelledby="utility-title"></dialog>

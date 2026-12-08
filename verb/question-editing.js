@@ -1,6 +1,20 @@
+const verbApiBase = 'https://play-your-life-verb.yesandthomas.chatgpt.site/api';
+async function requestVerbApi(path,{method='GET',body,token,keepalive=false}={}) {
+  const headers = {};
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  if (token) headers['X-Verb-Session'] = token;
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(),12000);
+  try {
+    const response = await fetch(verbApiBase+path,{method,headers,keepalive,body:body===undefined?undefined:JSON.stringify(body),
+      credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
+    if (!response.ok) throw Object.assign(new Error('request_failed'),{status:response.status});
+    return await response.json();
+  } finally { clearTimeout(timer); }
+}
+
 /* Published questions live on the server. Personal wording is stored on this browser. */
 const QuestionEditing = (() => {
-  const origin = 'https://play-your-life-verb.yesandthomas.chatgpt.site/api';
   const sessionKey = 'question-school.life-verb.admin-session';
   const fields = {question:'돌아보는 질문', action:'실천 질문'};
   let shared = {}, personal = {}, session = null;
@@ -54,24 +68,12 @@ const QuestionEditing = (() => {
       if (note) note.hidden = !hasPersonal(current.id,field);
     }
   }
-  async function request(path,{method='GET',body,token}={}) {
-    const headers = {};
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
-    if (token) headers['X-Verb-Session'] = token;
-    const controller = new AbortController();
-    const timer = setTimeout(()=>controller.abort(),12000);
-    try {
-      const response = await fetch(origin+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),
-        credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',signal:controller.signal});
-      if (!response.ok) throw Object.assign(new Error('request_failed'),{status:response.status});
-      return await response.json();
-    } finally { clearTimeout(timer); }
-  }
+
   function refresh(force=false) {
     if (inflight) return inflight;
     if (!force && Date.now()-lastRead<10000) return Promise.resolve();
     const before = epoch;
-    inflight = request('/questions').then(data=>{
+    inflight = requestVerbApi('/questions').then(data=>{
       if (before!==epoch) return;
       const latest = parseShared(data.questions);
       const changed = JSON.stringify(shared)!==JSON.stringify(latest);
@@ -119,9 +121,9 @@ const QuestionEditing = (() => {
   async function login(form) {
     const button=form.querySelector('button');button.disabled=true;
     try {
-      const data=await request('/session',{method:'POST',body:{password:form.elements.password.value}});
+      const data=await requestVerbApi('/session',{method:'POST',body:{password:form.elements.password.value}});
       if(!/^[a-f0-9]{64}$/.test(data.token)||!Number.isFinite(data.expires))throw Error('invalid_session');
-      if(!form.isConnected||!$('utility').open){await request('/session',{method:'DELETE',token:data.token});return;}
+      if(!form.isConnected||!$('utility').open){await requestVerbApi('/session',{method:'DELETE',token:data.token});return;}
       form.elements.password.value='';setSession({token:data.token,expires:data.expires});
       $('utility').close();notify('관리자 모드입니다. 카드의 연필을 눌러 기본 질문을 수정하세요.');
     } catch(error) {
@@ -131,7 +133,7 @@ const QuestionEditing = (() => {
   async function logout(button) {
     button.disabled=true;
     try {
-      if(session)await request('/session',{method:'DELETE',token:session.token});
+      if(session)await requestVerbApi('/session',{method:'DELETE',token:session.token});
     } catch(error) {
       if(error.status!==401){button.disabled=false;notify('로그아웃을 완료하지 못했습니다. 다시 시도해 주세요.');return;}
     }
@@ -166,7 +168,7 @@ const QuestionEditing = (() => {
     if(!hasSession()){notify('관리자 세션이 끝났습니다. 다시 로그인해 주세요.');return;}
     const button=form.querySelector('[type=submit]');button.disabled=true;
     try {
-      const row=await request('/questions/'+id+'/'+field,{method:'PUT',token:session.token,body:{text:value,revision:Number(form.dataset.revision)}});
+      const row=await requestVerbApi('/questions/'+id+'/'+field,{method:'PUT',token:session.token,body:{text:value,revision:Number(form.dataset.revision)}});
       Object.assign(shared,parseShared([row]));epoch++;lastRead=0;cacheShared();refreshViews();
       if(form.isConnected && $('utility').open)$('utility').close();
       notify('공통 기본 질문을 저장했습니다.');
@@ -184,7 +186,7 @@ const QuestionEditing = (() => {
     let previous;
     try{previous=JSON.parse(sessionStorage.getItem(sessionKey));}catch{}
     if(previous?.expires>Date.now() && /^[a-f0-9]{64}$/.test(previous.token)){
-      request('/session',{token:previous.token}).then(result=>{
+      requestVerbApi('/session',{token:previous.token}).then(result=>{
         if(!session)setSession({token:previous.token,expires:result.expires});
       }).catch(()=>{});
     }

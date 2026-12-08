@@ -62,12 +62,13 @@ function notify(message){
 const sortLabels = {ko: '한글순', en: '영어순', random: '랜덤'};
 const korean = new Intl.Collator('ko', {sensitivity: 'base', numeric: true});
 const english = new Intl.Collator('en', {sensitivity: 'base', numeric: true});
-function preferredOrder() {
-  const value = read('collection-order','en');
-  return Object.hasOwn(sortLabels,value) ? value : 'en';
-}
-let collectionOrder = preferredOrder();
+let collectionOrder = 'random';
 let randomRanks = new Map();
+
+function resetCollectionOrder() {
+  collectionOrder = 'random';
+  randomRanks.clear();
+}
 
 function shuffleDeck(cards) {
   const ids = cards.map(card => card.id);
@@ -101,7 +102,6 @@ function changeOrder(mode, reshuffle = false) {
   if (mode === collectionOrder && !reshuffle) return;
   const oldFirst = $('grid').querySelector('[data-open]')?.dataset.open;
   collectionOrder = mode;
-  if (!reshuffle) persist('collection-order',mode);
   if (mode === 'random') randomRanks = shuffleDeck(list());
   limit = 12;
   render();
@@ -160,8 +160,12 @@ function render(){
   $('list-status').textContent=(drawer?'내 서랍':'컬렉션 · '+sortLabels[collectionOrder])+' · '+matches.length+'장의 카드';
   filters();
 }
+function resetFilters(){
+  group='전체';query='';limit=12;$('search').value='';
+}
 function changeView(next,writeHash=true){
-  drawer=next;group='전체';query='';limit=12;$('search').value='';
+  drawer=next;resetFilters();
+  if(!drawer) resetCollectionOrder();
   if(writeHash && (location.hash==='#drawer')!==next){
     const url=new URL(location.href);url.hash=next?'drawer':'';history.pushState(null,'',url);
   }
@@ -253,11 +257,26 @@ function addCard(form){
   const next=[...custom,c];if(!persist('custom',next))return;
   custom=next;$('utility').close();changeView(false);detail(c);notify('내 동사 카드를 만들었습니다.');
 }
-async function copyLink(){
-  const url=new URL(location.href);url.search='';url.searchParams.set('card',current.id);url.hash='';
-  try{await navigator.clipboard.writeText(url.href);notify('이 카드의 링크를 복사했습니다.');}
-  catch{showUtility('카드 링크','<label class="field"><span>링크를 복사해 나눠 보세요.</span><input id="copy-url" readonly value="'+esc(url.href)+'"></label>');$('copy-url').select();}
+async function copyLink(url,title){
+  try{
+    await navigator.clipboard.writeText(url.href);
+    CollectionActivity.sync(true);notify('링크를 복사했습니다.');
+  } catch {
+    showUtility(title,'<label class="field"><span>링크를 복사해 나눠 보세요.</span><input id="copy-url" readonly value="'+esc(url.href)+'"></label>');
+    const input=$('copy-url');input.select();
+    input.addEventListener('copy',event=>{
+      if(event.isTrusted && input.selectionStart===0 && input.selectionEnd===input.value.length) CollectionActivity.sync(true);
+    });
+  }
 }
+$('share-site').onclick=async()=>{
+  const url=new URL('./',location.href);
+  if(navigator.share){
+    try{await navigator.share({title:'인생 동사 카드',url:url.href});CollectionActivity.sync(true);return;}
+    catch(error){if(error.name==='AbortError')return;}
+  }
+  await copyLink(url,'사이트 링크');
+};
 async function singleExport(button,kind,c){
   button.disabled=true;
   try{CardExport.download(await CardExport.png(kind,c,prefs),'LifeVerb-'+(c?c.id+'-':'')+kind+'.png');notify('PNG 파일을 만들었습니다.');}
@@ -285,7 +304,10 @@ $('grid').onclick=e=>{
   const button=e.target.closest('button');if(!button)return;
   if(button.dataset.open)detail(getCard(button.dataset.open));
   if(button.dataset.mark)mark(button.dataset.mark);
-  if(button.hasAttribute('data-empty'))changeView(drawer&&list().some(c=>inDrawer(c.id)));
+  if(button.hasAttribute('data-empty')){
+    if(drawer&&!list().some(c=>inDrawer(c.id))) changeView(false);
+    else {resetFilters();render();window.scrollTo(0,0);}
+  }
 };
 $('draw').onclick=draw;$('nav-all').onclick=()=>changeView(false);$('nav-saved').onclick=()=>changeView(true);
 $('guide').onclick=()=>showUtility('이용 안내','<ol><li><b>동사를 골라요.</b> 컬렉션을 살펴보거나 오늘의 동사를 뽑아 보세요.</li><li><b>한 장을 펼쳐요.</b> 질문을 읽고 떠오르는 경험과 오늘 해 볼 행동을 적으세요.</li><li><b>내 서랍에 담아요.</b> 기록을 저장하거나 북마크를 누르면 다시 찾을 수 있어요.</li></ol><p>내 서랍은 현재 기기와 브라우저에 보관됩니다. 같은 카드를 함께 보고 싶다면 카드의 링크를 복사해 나누세요.</p>');
@@ -296,7 +318,9 @@ $('detail').addEventListener('click',e=>{
   if(b.id==='again')draw();
   if(b.id==='detail-save')mark(current.id);
   if(b.id==='record')saveRecord();
-  if(b.id==='share')copyLink();
+  if(b.id==='share'){
+    const url=new URL('./',location.href);url.searchParams.set('card',current.id);copyLink(url,'카드 링크');
+  }
   if(b.dataset.export)singleExport(b,b.dataset.export,current);
   if(b.id==='remove-custom')showUtility('내 카드 삭제','<p>‘'+esc(current.verb)+'’ 카드와 이 카드에 쓴 기록을 삭제할까요?</p><div class="action-line"><button class="secondary" data-close>취소</button><button class="primary" id="confirm-remove">삭제하기</button></div>');
 });
@@ -329,13 +353,21 @@ $('detail').addEventListener('close',()=>{
   else ($('grid').querySelector('.tile-main')||$('nav-all')).focus({preventScroll:true});
 });
 window.addEventListener('popstate',()=>changeView(location.hash==='#drawer',false));
+window.addEventListener('pageshow',event=>{
+  if(event.persisted){
+    if(!drawer){resetCollectionOrder();render();}
+    CollectionActivity.sync();
+  }
+});
+window.addEventListener('online',()=>CollectionActivity.sync());
 window.addEventListener('storage',e=>{
   if(!e.key?.startsWith(keyPrefix))return;
   QuestionEditing.storageChange(e.key);
-  if(e.key===keyPrefix+'collection-order')collectionOrder=preferredOrder();
   saved=read('saved',[]);notes=read('notes',{});custom=read('custom',legacy());prefs={...prefs,...read('prefs',{})};render();
 });
 QuestionEditing.initialize();
+if(document.prerendering)document.addEventListener('prerenderingchange',()=>CollectionActivity.sync(),{once:true});
+else CollectionActivity.sync();
 render();
 const shared=getCard(new URLSearchParams(location.search).get('card'));
 if(shared)detail(shared);
