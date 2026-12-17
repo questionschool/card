@@ -416,7 +416,9 @@ button:disabled { cursor: wait; opacity: .7; }
   line-height: 1.6;
   color: #465b74;
 }
-#remaining { margin-top: .75rem; color: #29466e; }
+#next-meeting { margin-top: .875rem; font-size: .9rem; }
+#available-at, #countdown { white-space: nowrap; }
+#remaining { margin-top: .35rem; color: #29466e; }
 #countdown { margin-left: .35rem; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
 #resume { font-size: 1rem; padding: .75rem 1.5rem; min-height: 3rem; }
 
@@ -608,6 +610,7 @@ button:disabled { cursor: wait; opacity: .7; }
     <p id="reflection">왜 지금 이 수호천사가 당신을 찾아왔는지 잠시 생각해 보세요.</p>
     <div class="wait-info">
       <p id="wait-rule" role="status"></p>
+      <p id="next-meeting">다음 만남 <time id="available-at"></time> (한국 시간)</p>
       <p id="remaining" role="timer">남은 시간 <strong id="countdown"></strong></p>
     </div>
     <div class="actions">
@@ -911,11 +914,23 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const pause = document.querySelector('#pause');
 const pauseTitle = document.querySelector('#pause-title');
 const waitRule = document.querySelector('#wait-rule');
+const nextMeeting = document.querySelector('#next-meeting');
+const availableAt = document.querySelector('#available-at');
+const meetingTime = new Intl.DateTimeFormat('ko-KR', {
+  timeZone: 'Asia/Seoul', month: 'long', day: 'numeric',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+});
 const remaining = document.querySelector('#remaining');
 const countdown = document.querySelector('#countdown');
 const resume = document.querySelector('#resume');
 const drawKey = 'questionschool.angel.last-draw.v1';
-const hour = 60 * 60 * 1000;
+const minute = 60_000;
+const hour = 60 * minute;
+const waitMessages = [
+  '첫 번째 수호천사를 만난 뒤 1분이 지나면 두 번째 수호천사를 만날 수 있어요.',
+  '두 번째 수호천사를 만난 뒤 1시간이 지나면 세 번째 수호천사를 만날 수 있어요.',
+  '오늘은 수호천사를 세 번 만났어요. 네 번째 수호천사는 내일 0시부터 만날 수 있어요.'
+];
 let current = -1;
 let lastDraw = null;
 let timer;
@@ -935,7 +950,11 @@ function readDraw() {
   for (const store of ['localStorage', 'sessionStorage']) {
     try {
       const saved = JSON.parse(window[store].getItem(drawKey));
-      if (saved && Number.isSafeInteger(saved.at) && typeof saved.redrawn === 'boolean' &&
+      // Keep the last meeting from the previous two-card version.
+      if (saved && saved.count === undefined && typeof saved.redrawn === 'boolean') {
+        saved.count = saved.redrawn ? 2 : 1;
+      }
+      if (saved && Number.isSafeInteger(saved.at) && [1, 2, 3].includes(saved.count) &&
           angelCards.some(card => card.slug === saved.slug)) {
         if (!lastDraw || saved.at >= lastDraw.at) lastDraw = saved;
         break;
@@ -955,27 +974,42 @@ function saveDraw(draw) {
   }
 }
 
+function nextDrawAt(saved) {
+  if (saved.count === 1) return saved.at + minute;
+  if (saved.count === 2) return saved.at + hour;
+  // Advance the Korean calendar date, independent of the device time zone.
+  const koreanDate = new Date(saved.at + 9 * hour);
+  return koreanDate.setUTCHours(24, 0, 0, 0) - 9 * hour;
+}
+
 function updatePause() {
   clearTimeout(timer);
   if (!pause.open) return;
-  const left = lastDraw.at + hour - Date.now();
-  const ready = left <= 0;
-  if (ready !== remaining.hidden || !waitRule.textContent) {
-    remaining.hidden = ready;
-    waitRule.textContent = ready
-      ? '한 시간이 지났습니다. 이제 다른 수호천사를 만날 수 있어요.'
-      : '두 번째 수호천사를 만난 뒤 최소 1시간이 지나야 다른 수호천사를 만날 수 있어요.';
-    resume.textContent = ready ? '다른 수호천사 만나기' : '카드로 돌아가기';
+  const left = nextDrawAt(lastDraw) - Date.now();
+  if (left <= 0) {
+    showDate();
+    remaining.hidden = nextMeeting.hidden = true;
+    waitRule.textContent = '이제 다른 수호천사를 만날 수 있어요.';
+    resume.textContent = '다른 수호천사 만나기';
+    return;
   }
-  if (ready) return;
   const seconds = Math.ceil(left / 1000);
-  countdown.textContent = Math.floor(seconds / 60) + '분 ' + String(seconds % 60).padStart(2, '0') + '초';
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  countdown.textContent = seconds < 60 ? seconds + '초' :
+    (hours ? hours + '시간 ' : '') + minutes + '분 ' + String(seconds % 60).padStart(2, '0') + '초';
   // Only the display uses a timer. Every draw checks the absolute deadline.
   timer = setTimeout(updatePause, left % 1000 || 1000);
 }
 
 function showPause() {
   pauseTitle.textContent = angelCards[current].ko + '의 수호천사';
+  waitRule.textContent = waitMessages[lastDraw.count - 1];
+  const next = nextDrawAt(lastDraw);
+  availableAt.dateTime = new Date(next).toISOString();
+  availableAt.textContent = meetingTime.format(next);
+  remaining.hidden = nextMeeting.hidden = false;
+  resume.textContent = '카드로 돌아가기';
   pause.showModal();
   updatePause();
 }
@@ -984,22 +1018,17 @@ function selectCard() {
   const saved = readDraw();
   const now = Date.now();
   const previous = saved ? angelCards.findIndex(card => card.slug === saved.slug) : current;
-  const active = saved && now < saved.at + hour;
-
-  // Home and reload only reveal the same card within the current round.
-  if (active && current !== previous) {
-    displayCard(previous);
-    return;
-  }
-  if (active && saved.redrawn) {
-    showPause();
+  if (saved && now < nextDrawAt(saved)) {
+    // Reopening an existing meeting never consumes a turn or extends the wait.
+    if (current !== previous) displayCard(previous);
+    else showPause();
     return;
   }
 
-  // First draw, one immediate redraw, then a full hour from the second draw.
+  const count = saved && dateKey.format(saved.at) === dateKey.format(now) ? saved.count + 1 : 1;
   const slot = Math.floor(Math.random() * (angelCards.length - (previous < 0 ? 0 : 1)));
   const next = previous >= 0 && slot >= previous ? slot + 1 : slot;
-  saveDraw({ slug: angelCards[next].slug, at: now, redrawn: Boolean(active) });
+  saveDraw({ slug: angelCards[next].slug, at: now, count });
   displayCard(next);
 }
 
@@ -1016,6 +1045,7 @@ async function draw() {
 function displayCard(next) {
   const card = angelCards[next];
 
+  showDate();
   saveStatus.textContent = '';
   art.src = cardImages[card.slug];
   art.alt = card.ko + ' 천사 카드';
