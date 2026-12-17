@@ -374,6 +374,56 @@ button:focus-visible {
 button:active { transform: scale(.98); }
 button:disabled { cursor: wait; opacity: .7; }
 
+#pause {
+  width: min(28rem, 100% - 2rem);
+  margin: auto;
+  padding: 2.25rem clamp(1.25rem, 5vw, 2.25rem) 2rem;
+  border: 1px solid #dfca9e;
+  border-radius: 1.25rem;
+  background: #fffdf7;
+  color: #233b5d;
+  box-shadow: 0 1.25rem 4rem #1d324336;
+  text-align: center;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+#pause::backdrop { background: #14294770; backdrop-filter: blur(4px); }
+#dismiss {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  top: .5rem;
+  right: .5rem;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: #526783;
+  border-radius: 50%;
+}
+#dismiss:hover { background: #edf1f7; }
+#pause-title {
+  font-size: clamp(1.375rem, 5.8vw, 1.75rem);
+  margin: .625rem 0 1rem;
+}
+#reflection { font: 500 1.0625rem/1.75 var(--serif); letter-spacing: -.03em; }
+.wait-info {
+  margin: 1.25rem 0;
+  padding-top: 1.125rem;
+  border-top: 1px solid #e8dac0;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: #465b74;
+}
+#remaining { margin-top: .75rem; color: #29466e; }
+#countdown { margin-left: .35rem; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+#resume { font-size: 1rem; padding: .75rem 1.5rem; min-height: 3rem; }
+
+@media (max-width: 405px) {
+  #reflection { font-size: 1rem; }
+}
+
 @media (max-height: 820px) {
   main { gap: 1.125rem; padding-block: 1.25rem; }
   .wings { width: 4.75rem; margin-bottom: .2rem; }
@@ -546,6 +596,24 @@ button:disabled { cursor: wait; opacity: .7; }
     <p id="save-status" role="status"></p>
     <noscript>카드를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
+
+  <dialog id="pause" aria-labelledby="pause-title" aria-describedby="reflection wait-rule">
+    <button id="dismiss" type="button" aria-label="닫기">
+      <svg width="20" height="20" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+        <path d="m5 5 10 10M15 5 5 15"/>
+      </svg>
+    </button>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDYgNDgiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4Mj0iMC4zNiIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmZkZjkwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDY5YTQxIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGcgaWQ9IndpbmciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICAgIDxwYXRoIGQ9Ik00NS41IDI5LjRDNDAuNCAxOCAzMiAxOC42IDIxIDE2LjEgMTMuOCAxNC42IDguMyAxMS41IDMgOC4xIDIuNCAxNiA4LjMgMjIuOSAxNS41IDI1LjVMMTAuOCAyNS4yQzEzLjQgMzEuOCAyMC4zIDM1LjIgMjcgMzUuMUwyMi41IDM2LjlDMjkuMSA0Mi4zIDM5LjQgNDIuNCA0NSAzNy4xWiIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjYjM4YTUxIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8cGF0aCBkPSJNNy4zIDE3LjZDMTIuMSAyMy4zIDE4LjcgMjYgMjYgMjYuNU0xOC4zIDMyLjNDMjIuMiAzNC43IDI4LjUgMzQuNyAzMi4xIDMzLjZNMjUuNiAyMS41QzMyLjkgMjIuOSAzOC4yIDI1LjkgMzkuOCAzMSIgc3Ryb2tlPSIjYzE5ZDY2NDQiIHN0cm9rZS13aWR0aD0iMi44IiBmaWxsPSJub25lIi8+CiAgICAgIDxwYXRoIGQ9Ik0xNS4xIDI1LjRRMjAgMjcuMiAyNS4yIDI3LjVNMjYuNSAzNVEyOS44IDM0LjkgMzIuMSAzNCIgc3Ryb2tlPSIjYjM4YTUxIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogIDwvZGVmcz4KICA8dXNlIGhyZWY9IiN3aW5nIi8+CiAgPHVzZSBocmVmPSIjd2luZyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTA2IDApIHNjYWxlKC0xIDEpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOSIgcng9IjE0LjEiIHJ5PSI1LjEiIHN0cm9rZT0iI2I4ODYzYSIgc3Ryb2tlLXdpZHRoPSIzLjYiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOC42IiByeD0iMTQuMSIgcnk9IjUuMSIgc3Ryb2tlPSIjZmZlMzk0IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPHBhdGggZD0iTTUzIDQ0QzQ4IDM5LjkgMzkuNSAzMy43IDM5LjUgMjcuMyAzOS41IDE5LjcgNDguMSAxOCA1MyAyNC40IDU3LjIgMTggNjYuNSAxOS43IDY2LjUgMjcuMyA2Ni41IDM0IDU3LjggNDAuMSA1MyA0NFoiIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iI2I1N2IzMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNNDMuNiAyNy4zUTQ0LjMgMjMuOSA0NyAyNCIgc3Ryb2tlPSIjZmZmNWNkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" width="86" height="39" alt="">
+    <h2 id="pause-title"></h2>
+    <p id="reflection">왜 지금 이 수호천사가 당신을 찾아왔는지 잠시 생각해 보세요.</p>
+    <div class="wait-info">
+      <p id="wait-rule" role="status"></p>
+      <p id="remaining" role="timer">남은 시간 <strong id="countdown"></strong></p>
+    </div>
+    <div class="actions">
+      <button id="resume" type="button" autofocus>카드로 돌아가기</button>
+    </div>
+  </dialog>
 <script>
 const angelCards = [
   {"slug": "abundance", "ko": "풍요", "en": "Abundance", "message": "너그러운 마음을 기르세요. 어디에서든 나와 다른 모든 이에게 돌아갈 몫이 넉넉하다는 듯이 행동해 보세요. 기꺼이, 아낌없이 나누세요.", "original": "Cultivate an attitude of generosity and act as though there is plenty for you and for everyone, everywhere. Give freely and generously."},
@@ -840,7 +908,17 @@ const original = document.querySelector('#original');
 const inSeoul = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' });
 const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const pause = document.querySelector('#pause');
+const pauseTitle = document.querySelector('#pause-title');
+const waitRule = document.querySelector('#wait-rule');
+const remaining = document.querySelector('#remaining');
+const countdown = document.querySelector('#countdown');
+const resume = document.querySelector('#resume');
+const drawKey = 'questionschool.angel.last-draw.v1';
+const hour = 60 * 60 * 1000;
 let current = -1;
+let lastDraw = null;
+let timer;
 
 // The decorative fan has no connection to the random draw.
 // Its leftmost card is illustrated separately in the SVG.
@@ -852,11 +930,90 @@ for (let i = angelCards.length - 1; i > 0; i--) {
   spread.append(back);
 }
 
-function draw() {
-  // Skip the current slot so each of the other cards has the same chance.
-  const count = current < 0 ? angelCards.length : angelCards.length - 1;
-  const slot = Math.floor(Math.random() * count);
-  const next = current >= 0 && slot >= current ? slot + 1 : slot;
+// Keep one selection only. Fall back to the tab when storage is restricted.
+function readDraw() {
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try {
+      const saved = JSON.parse(window[store].getItem(drawKey));
+      if (saved && Number.isSafeInteger(saved.at) && typeof saved.redrawn === 'boolean' &&
+          angelCards.some(card => card.slug === saved.slug)) {
+        if (!lastDraw || saved.at >= lastDraw.at) lastDraw = saved;
+        break;
+      }
+    } catch { /* Storage may be disabled or contain invalid data. */ }
+  }
+  return lastDraw;
+}
+
+function saveDraw(draw) {
+  lastDraw = draw;
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try {
+      window[store].setItem(drawKey, JSON.stringify(draw));
+      break;
+    } catch { /* The in-memory selection is always available. */ }
+  }
+}
+
+function updatePause() {
+  clearTimeout(timer);
+  if (!pause.open) return;
+  const left = lastDraw.at + hour - Date.now();
+  const ready = left <= 0;
+  if (ready !== remaining.hidden || !waitRule.textContent) {
+    remaining.hidden = ready;
+    waitRule.textContent = ready
+      ? '한 시간이 지났습니다. 이제 다른 수호천사를 만날 수 있어요.'
+      : '두 번째 수호천사를 만난 뒤 최소 1시간이 지나야 다른 수호천사를 만날 수 있어요.';
+    resume.textContent = ready ? '다른 수호천사 만나기' : '카드로 돌아가기';
+  }
+  if (ready) return;
+  const seconds = Math.ceil(left / 1000);
+  countdown.textContent = Math.floor(seconds / 60) + '분 ' + String(seconds % 60).padStart(2, '0') + '초';
+  // Only the display uses a timer. Every draw checks the absolute deadline.
+  timer = setTimeout(updatePause, left % 1000 || 1000);
+}
+
+function showPause() {
+  pauseTitle.textContent = angelCards[current].ko + '의 수호천사';
+  pause.showModal();
+  updatePause();
+}
+
+function selectCard() {
+  const saved = readDraw();
+  const now = Date.now();
+  const previous = saved ? angelCards.findIndex(card => card.slug === saved.slug) : current;
+  const active = saved && now < saved.at + hour;
+
+  // Home and reload only reveal the same card within the current round.
+  if (active && current !== previous) {
+    displayCard(previous);
+    return;
+  }
+  if (active && saved.redrawn) {
+    showPause();
+    return;
+  }
+
+  // First draw, one immediate redraw, then a full hour from the second draw.
+  const slot = Math.floor(Math.random() * (angelCards.length - (previous < 0 ? 0 : 1)));
+  const next = previous >= 0 && slot >= previous ? slot + 1 : slot;
+  saveDraw({ slug: angelCards[next].slug, at: now, redrawn: Boolean(active) });
+  displayCard(next);
+}
+
+async function draw() {
+  // Serialize simultaneous clicks from multiple tabs when Web Locks are available.
+  try {
+    if (navigator.locks) return await navigator.locks.request(drawKey, selectCard);
+  } catch (error) {
+    if (error.name !== 'SecurityError') throw error;
+  }
+  selectCard();
+}
+
+function displayCard(next) {
   const card = angelCards[next];
 
   saveStatus.textContent = '';
@@ -904,6 +1061,13 @@ function returnHome() {
 }
 
 showDate();
+pause.addEventListener('close', () => { if (!pause.open) clearTimeout(timer); });
+document.querySelector('#dismiss').addEventListener('click', () => pause.close());
+resume.addEventListener('click', () => {
+  const meetAnother = remaining.hidden;
+  pause.close();
+  if (meetAnother) draw();
+});
 document.querySelector('#home').addEventListener('click', returnHome);
 button.disabled = false;
 button.addEventListener('click', draw);
@@ -920,8 +1084,24 @@ download.addEventListener('click', async () => {
     download.disabled = false;
   }
 });
+function syncDraw() {
+  const saved = readDraw();
+  if (current >= 0 && saved && saved.slug !== angelCards[current].slug) {
+    if (pause.open) pause.close();
+    displayCard(angelCards.findIndex(card => card.slug === saved.slug));
+  }
+  if (pause.open) updatePause();
+}
+
+window.addEventListener('storage', event => {
+  if (event.key === drawKey) syncDraw();
+});
+window.addEventListener('pageshow', syncDraw);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) showDate();
+  if (!document.hidden) {
+    showDate();
+    syncDraw();
+  }
 });
 setInterval(showDate, 60_000);
 </script>
