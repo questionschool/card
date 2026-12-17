@@ -478,6 +478,62 @@ footer svg { width:.9rem;height:.9rem; }
 @media(prefers-reduced-motion:reduce) {
   * { scroll-behavior:auto!important; transition:none!important; transform:none!important; }
 }
+
+.book-link {
+  position: relative;
+  display: inline-flex;
+}
+
+#book-tip {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: calc(50% + var(--shift, 0px));
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .6rem .95rem;
+  border-radius: .8rem;
+  background: var(--tip-ink, #583220);
+  color: #fffaf1;
+  box-shadow: 0 4px 14px #3525172b;
+  font: 500 .9rem/1.5 "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  text-align: center;
+  letter-spacing: -.015em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+#book-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--shift, 0px));
+  translate: -50% -1px;
+  border: 7px solid transparent;
+  border-top-color: var(--tip-ink, #583220);
+  border-bottom: 0;
+}
+
+.details #book-tip {
+  --tip-ink: #29466e;
+  top: calc(100% + 7px);
+  bottom: auto;
+}
+
+.details #book-tip::after {
+  top: auto;
+  bottom: 100%;
+  translate: -50% 1px;
+  rotate: 180deg;
+}
+
+/* Keep the gap under the date link hoverable on the way to the bubble. */
+.details #book-tip::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0 100%;
+}
 </style>
 </head>
 <body>
@@ -537,9 +593,12 @@ footer svg { width:.9rem;height:.9rem; }
         카드 다운로드 <span><strong id="downloads">—</strong>회</span>
       </span>
     </div>
-    <a href="https://innerlinks.com/angel-cards" rel="noopener noreferrer nofollow" target="_blank" lang="en" title="카드 원출처 열기 (새 탭)">The Original Angel Cards
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4v15h15v-6M11 13 21 3M13 3h8v8"/></svg>
-    </a>
+    <div class="book-link">
+      <a id="source-link" href="https://a.co/d/0aZFtTDk" target="_blank" rel="noopener noreferrer nofollow" aria-describedby="book-tip"><span lang="en">The Original Angel Cards</span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 5H4v15h15v-6M11 13 21 3M13 3h8v8"/></svg>
+      </a>
+      <span role="tooltip" id="book-tip" lang="ko" hidden>아마존에서 '오리지널 천사카드 북' 구입하기</span>
+    </div>
   </footer>
   <button type="button" id="top" aria-label="목록 맨 위로" hidden>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5m-7 7 7-7 7 7"/></svg>
@@ -1120,6 +1179,41 @@ updateVersion();
 sortBy('random');
 route();
 updateToolbar();
+
+(() => {
+  const link = document.getElementById('source-link');
+  const group = link.parentElement;
+  const tip = document.getElementById('book-tip');
+
+  function place() {
+    if (tip.hidden) return;
+    const rect = link.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const edge = tip.offsetWidth / 2 + 10;
+    const clamped = Math.max(edge, Math.min(center, document.documentElement.clientWidth - edge));
+    tip.style.setProperty('--shift', (clamped - center) + 'px');
+  }
+
+  function show() {
+    tip.hidden = false;
+    place();
+  }
+
+  group.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') show();
+  });
+  group.addEventListener('pointerleave', () => {
+    if (!link.matches(':focus-visible')) tip.hidden = true;
+  });
+  link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) show();
+  });
+  link.addEventListener('blur', () => { tip.hidden = true; });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') tip.hidden = true;
+  });
+  window.addEventListener('resize', place);
+})();
 
   </script>
 </body>

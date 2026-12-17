@@ -546,6 +546,63 @@ button:disabled { cursor: wait; opacity: .7; }
   button, button:hover, button:active { transition: none; transform: none; }
 }
 </style>
+  <style>
+.book-link {
+  position: relative;
+  display: inline-flex;
+}
+
+#book-tip {
+  position: absolute;
+  z-index: 5;
+  bottom: 100%;
+  left: calc(50% + var(--shift, 0px));
+  translate: -50% 0;
+  width: max-content;
+  max-width: calc(100vw - 2rem);
+  padding: .6rem .95rem;
+  border-radius: .8rem;
+  background: var(--tip-ink, #583220);
+  color: #fffaf1;
+  box-shadow: 0 4px 14px #3525172b;
+  font: 500 .9rem/1.5 "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  text-align: center;
+  letter-spacing: -.015em;
+  word-break: keep-all;
+  text-wrap: balance;
+}
+
+#book-tip::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: calc(50% - var(--shift, 0px));
+  translate: -50% -1px;
+  border: 7px solid transparent;
+  border-top-color: var(--tip-ink, #583220);
+  border-bottom: 0;
+}
+
+.details #book-tip {
+  --tip-ink: #29466e;
+  top: calc(100% + 7px);
+  bottom: auto;
+}
+
+.details #book-tip::after {
+  top: auto;
+  bottom: 100%;
+  translate: -50% 1px;
+  rotate: 180deg;
+}
+
+/* Keep the gap under the date link hoverable on the way to the bubble. */
+.details #book-tip::before {
+  content: "";
+  position: absolute;
+  inset: -7px 0 100%;
+}
+</style>
 </head>
 <body>
   <main class="waiting">
@@ -557,12 +614,15 @@ button:disabled { cursor: wait; opacity: .7; }
       <div class="details">
         <time id="date"></time>
         <span aria-hidden="true">·</span>
-        <a id="source-link" href="https://innerlinks.com/angel-cards" target="_blank" rel="noopener noreferrer" title="The Original Angel Cards (새 탭)">
-          <span lang="en">The Original Angel Cards</span>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-            <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
-          </svg>
-        </a>
+        <div class="book-link">
+          <a id="source-link" href="https://a.co/d/0aZFtTDk" target="_blank" rel="noopener noreferrer nofollow" aria-describedby="book-tip">
+            <span lang="en">The Original Angel Cards</span>
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+              <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
+            </svg>
+          </a>
+          <span role="tooltip" id="book-tip" lang="ko" hidden>아마존에서 '오리지널 천사카드 북' 구입하기</span>
+        </div>
       </div>
     </header>
 
@@ -872,7 +932,8 @@ function renderCard(card, image) {
   }
 
   // Reflow at a fixed resolution, independent of viewport, scroll and device scale.
-  const source = document.querySelector('#source-link');
+  // Printed credit stays independent of the bookstore link on the page.
+  const credit = 'innerlinks.com/angel-cards';
   const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#233b5d');
   const englishName = paragraph(card.en, 'italic 46px Georgia, "Times New Roman", serif', 58, '#526783');
   const size = 386;
@@ -898,7 +959,7 @@ function renderCard(card, image) {
       goldHeart(600, y + 14);
     } },
     paragraph(card.original, 'italic 40px Georgia, "Times New Roman", serif', 56, '#56657a'),
-    paragraph(source.host + source.pathname, '34px Georgia, serif', 46, '#526783')
+    paragraph(credit, '34px Georgia, serif', 46, '#526783')
   ];
   const content = blocks.reduce((sum, block) => sum + block.height, 0);
   const gap = Math.max(24, (1320 - content) / (blocks.length - 1));
@@ -1177,6 +1238,42 @@ document.addEventListener('visibilitychange', () => {
   }
 });
 setInterval(showDate, 60_000);
+</script>
+<script>
+(() => {
+  const link = document.getElementById('source-link');
+  const group = link.parentElement;
+  const tip = document.getElementById('book-tip');
+
+  function place() {
+    if (tip.hidden) return;
+    const rect = link.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const edge = tip.offsetWidth / 2 + 10;
+    const clamped = Math.max(edge, Math.min(center, document.documentElement.clientWidth - edge));
+    tip.style.setProperty('--shift', (clamped - center) + 'px');
+  }
+
+  function show() {
+    tip.hidden = false;
+    place();
+  }
+
+  group.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch') show();
+  });
+  group.addEventListener('pointerleave', () => {
+    if (!link.matches(':focus-visible')) tip.hidden = true;
+  });
+  link.addEventListener('focus', () => {
+    if (link.matches(':focus-visible')) show();
+  });
+  link.addEventListener('blur', () => { tip.hidden = true; });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') tip.hidden = true;
+  });
+  window.addEventListener('resize', place);
+})();
 </script>
 </body>
 </html>
