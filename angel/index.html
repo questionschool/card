@@ -124,7 +124,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 
 * { box-sizing: border-box; }
 body, h1, h2, p { margin: 0; }
-body { position: relative; isolation: isolate; }
+body {
+  position: relative;
+  isolation: isolate;
+  --footer-height: calc(3rem + env(safe-area-inset-bottom, 0px));
+}
+body:has(#totals:not([hidden])) {
+  --footer-height: calc(5.4rem + env(safe-area-inset-bottom, 0px));
+}
 
 body::before {
   content: "";
@@ -140,8 +147,8 @@ body:has(.waiting)::before {
 }
 
 main {
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: calc(100vh - var(--footer-height));
+  min-height: calc(100svh - var(--footer-height));
   width: min(100% - 2rem, 35rem);
   margin: auto;
   padding-block: clamp(1.25rem, 4vh, 3.25rem);
@@ -183,11 +190,7 @@ h1 {
 }
 
 .details {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  column-gap: .6rem;
+  display: block;
   margin-top: .45rem;
   color: #3f5973;
   font-size: 1rem;
@@ -196,12 +199,50 @@ h1 {
   line-height: 1.55;
 }
 
+footer {
+  --tip-ink: #29466e;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--footer-height);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(transparent, #ecf6fbd9 34%, #edf7fcf7 80%);
+}
+footer:has(#totals:not([hidden])) {
+  background:linear-gradient(transparent, #ecf6fbee 1rem, #edf7fcfc);
+}
+#totals:not([hidden]) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(.55rem,2.5vw,1rem);
+  min-height:2.65rem;
+  padding:.8rem .3rem .15rem;
+  font-size:clamp(.77rem,3.45vw,.93rem);
+  font-weight:550;
+  line-height:1.4;
+  color:#304967;
+  text-shadow:0 1px 2px #ffffff;
+  letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;
+}
+.total { display:inline-flex; gap:.32em; align-items:center; justify-content:center; flex-wrap:wrap; word-break:keep-all; }
+.total span { white-space:nowrap; }
+.total + .total { border-left:1px solid #95aec6; padding-left:clamp(.55rem,2.5vw,1rem); }
+.total svg { width:1.1em; height:1.1em; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+.total strong { font-weight:750; letter-spacing:0; color:#22529b; }
+#downloads { color:#884728; }
+@media(max-width:365px) {
+  .total svg {display:none;}
+}
 #source-link {
   display: inline-flex;
   align-items: center;
   gap: .22rem;
   color: #29466e;
-  font: 1.075em/1.35 Georgia, "Times New Roman", serif;
+  min-height: 2.75rem;
+  font: 1rem/1.35 Georgia, "Times New Roman", serif;
   letter-spacing: -.01em;
   white-space: nowrap;
   text-underline-offset: .2em;
@@ -212,7 +253,7 @@ h1 {
 
 .waiting {
   width: min(88vw, 58rem);
-  padding-bottom: 10svh;
+  padding-bottom: max(1.25rem, 10svh - var(--footer-height));
 }
 
 .waiting h1 {
@@ -467,7 +508,7 @@ button:disabled { cursor: wait; opacity: .7; }
   .fan { transform: scaleY(1.22); margin-block: 3rem 1.25rem; }
   .wings { width: 4.75rem; margin-bottom: .3rem; }
   h1 { font-size: 1.9375rem; }
-  .details { font-size: .9375rem; margin-top: .4rem; letter-spacing: 0; column-gap: .45rem; }
+  .details { font-size: .9375rem; margin-top: .4rem; letter-spacing: 0; }
   article { border-radius: 1rem; }
   article::before { inset: .5625rem; border-width: 1.6875rem; }
   #reading { min-height: 33rem; padding: 1.75rem clamp(1.5rem, 6.7vw, 2.75rem) 1.875rem; }
@@ -516,16 +557,11 @@ button:disabled { cursor: wait; opacity: .7; }
 }
 
 @media (max-width: 400px) {
-  .details { column-gap: .35rem; letter-spacing: -.02em; font-size: .875rem; }
+  .details { letter-spacing: -.02em; font-size: .875rem; }
 }
 
 @media (max-width: 368px) {
   .details { font-size: .8125rem; }
-}
-
-@media (max-width: 340px) {
-  .details { flex-direction: column; }
-  .details > span { display: none; }
 }
 
 @media (max-height: 820px) and (max-width: 400px) {
@@ -542,6 +578,11 @@ button:disabled { cursor: wait; opacity: .7; }
   .divider { margin-block: .3125rem; }
 }
 
+main:not(.waiting) { padding-block: clamp(.625rem, 1.45svh, 1.375rem); gap: clamp(.625rem, 2svh, 1.5rem); }
+@media (max-height: 690px) {
+  .waiting { gap: 1rem; padding-block: .875rem; }
+  .waiting .fan { margin-block: 1.8rem .625rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   button, button:hover, button:active { transition: none; transform: none; }
 }
@@ -582,26 +623,6 @@ button:disabled { cursor: wait; opacity: .7; }
   border-top-color: var(--tip-ink, #583220);
   border-bottom: 0;
 }
-
-.details #book-tip {
-  --tip-ink: #29466e;
-  top: calc(100% + 7px);
-  bottom: auto;
-}
-
-.details #book-tip::after {
-  top: auto;
-  bottom: 100%;
-  translate: -50% 1px;
-  rotate: 180deg;
-}
-
-/* Keep the gap under the date link hoverable on the way to the bubble. */
-.details #book-tip::before {
-  content: "";
-  position: absolute;
-  inset: -7px 0 100%;
-}
 </style>
 </head>
 <body>
@@ -611,19 +632,7 @@ button:disabled { cursor: wait; opacity: .7; }
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDYgNDgiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4Mj0iMC4zNiIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmZkZjkwIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDY5YTQxIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGcgaWQ9IndpbmciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICAgIDxwYXRoIGQ9Ik00NS41IDI5LjRDNDAuNCAxOCAzMiAxOC42IDIxIDE2LjEgMTMuOCAxNC42IDguMyAxMS41IDMgOC4xIDIuNCAxNiA4LjMgMjIuOSAxNS41IDI1LjVMMTAuOCAyNS4yQzEzLjQgMzEuOCAyMC4zIDM1LjIgMjcgMzUuMUwyMi41IDM2LjlDMjkuMSA0Mi4zIDM5LjQgNDIuNCA0NSAzNy4xWiIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjYjM4YTUxIiBzdHJva2Utd2lkdGg9IjEuNiIvPgogICAgICA8cGF0aCBkPSJNNy4zIDE3LjZDMTIuMSAyMy4zIDE4LjcgMjYgMjYgMjYuNU0xOC4zIDMyLjNDMjIuMiAzNC43IDI4LjUgMzQuNyAzMi4xIDMzLjZNMjUuNiAyMS41QzMyLjkgMjIuOSAzOC4yIDI1LjkgMzkuOCAzMSIgc3Ryb2tlPSIjYzE5ZDY2NDQiIHN0cm9rZS13aWR0aD0iMi44IiBmaWxsPSJub25lIi8+CiAgICAgIDxwYXRoIGQ9Ik0xNS4xIDI1LjRRMjAgMjcuMiAyNS4yIDI3LjVNMjYuNSAzNVEyOS44IDM0LjkgMzIuMSAzNCIgc3Ryb2tlPSIjYjM4YTUxIiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogIDwvZGVmcz4KICA8dXNlIGhyZWY9IiN3aW5nIi8+CiAgPHVzZSBocmVmPSIjd2luZyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTA2IDApIHNjYWxlKC0xIDEpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOSIgcng9IjE0LjEiIHJ5PSI1LjEiIHN0cm9rZT0iI2I4ODYzYSIgc3Ryb2tlLXdpZHRoPSIzLjYiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOC42IiByeD0iMTQuMSIgcnk9IjUuMSIgc3Ryb2tlPSIjZmZlMzk0IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPHBhdGggZD0iTTUzIDQ0QzQ4IDM5LjkgMzkuNSAzMy43IDM5LjUgMjcuMyAzOS41IDE5LjcgNDguMSAxOCA1MyAyNC40IDU3LjIgMTggNjYuNSAxOS43IDY2LjUgMjcuMyA2Ni41IDM0IDU3LjggNDAuMSA1MyA0NFoiIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iI2I1N2IzMiIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNNDMuNiAyNy4zUTQ0LjMgMjMuOSA0NyAyNCIgc3Ryb2tlPSIjZmZmNWNkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" width="106" height="48" alt="">
       </button>
       <h1>당신의 수호천사</h1>
-      <div class="details">
-        <time id="date"></time>
-        <span aria-hidden="true">·</span>
-        <div class="book-link">
-          <a id="source-link" href="https://a.co/d/0aZFtTDk" target="_blank" rel="noopener noreferrer nofollow" aria-describedby="book-tip">
-            <span lang="en">The Original Angel Cards</span>
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-              <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
-            </svg>
-          </a>
-          <span role="tooltip" id="book-tip" lang="ko" hidden>아마존에서 '오리지널 천사카드 북' 구입하기</span>
-        </div>
-      </div>
+      <time class="details" id="date"></time>
     </header>
 
     <div id="intro">
@@ -695,6 +704,28 @@ button:disabled { cursor: wait; opacity: .7; }
     <p id="save-status" role="status"></p>
     <noscript>카드를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
+
+  <footer>
+    <div id="totals" role="group" aria-label="수호천사 세 사이트 누적 이용 현황" hidden>
+      <span class="total">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20v-1a7 5.4 0 0 1 14 0v1M16 4.4a3.5 3.5 0 0 1 0 6.5M18 14a5.3 5.3 0 0 1 4 5v1"/></svg>
+        누적 방문자 <span><strong id="visitors">—</strong>명</span>
+      </span>
+      <span class="total">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        카드 다운로드 <span><strong id="downloads">—</strong>회</span>
+      </span>
+    </div>
+    <div class="book-link">
+      <a id="source-link" href="https://a.co/d/0aZFtTDk" target="_blank" rel="noopener noreferrer nofollow" aria-describedby="book-tip">
+        <span lang="en">The Original Angel Cards</span>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+          <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
+        </svg>
+      </a>
+      <span role="tooltip" id="book-tip" lang="ko" hidden>아마존에서 '오리지널 천사카드 북' 구입하기</span>
+    </div>
+  </footer>
 
   <dialog id="pause" aria-labelledby="pause-title" aria-describedby="reflection wait-rule">
     <button id="dismiss" type="button" aria-label="닫기">
@@ -932,8 +963,6 @@ function renderCard(card, image) {
   }
 
   // Reflow at a fixed resolution, independent of viewport, scroll and device scale.
-  // Printed credit stays independent of the bookstore link on the page.
-  const credit = 'innerlinks.com/angel-cards';
   const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#233b5d');
   const englishName = paragraph(card.en, 'italic 46px Georgia, "Times New Roman", serif', 58, '#526783');
   const size = 386;
@@ -958,8 +987,7 @@ function renderCard(card, image) {
       ctx.fillRect(638, y + 13, 86, 2);
       goldHeart(600, y + 14);
     } },
-    paragraph(card.original, 'italic 40px Georgia, "Times New Roman", serif', 56, '#56657a'),
-    paragraph(credit, '34px Georgia, serif', 46, '#526783')
+    paragraph(card.original, 'italic 32px Georgia, "Times New Roman", serif', 45, '#56657a')
   ];
   const content = blocks.reduce((sum, block) => sum + block.height, 0);
   const gap = Math.max(24, (1320 - content) / (blocks.length - 1));
@@ -993,6 +1021,123 @@ async function downloadCard(card, src) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
+</script>
+<script>
+'use strict';
+
+// The counters are independent of the draw history and never receive the card name.
+const totals = (() => {
+  const live = 'https://card.questionschool.net';
+  const remote = 'https://questionschool-angel-2027-default-rtdb.asia-southeast1.firebasedatabase.app/totals';
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && ['8779','8797'].includes(location.port);
+  const published = location.origin === live && /^\/(?:angel|angels|angel2027)(?:\/|$)/.test(location.pathname);
+  const base = local ? '/test-counter' : published ? remote : '';
+  if (!base) return {download() {}};
+
+  const panel = document.getElementById('totals');
+  // All three pages share the original marker and lock, including earlier visits.
+  const visitorKey = 'questionschool.angel2027.visit.v1';
+  const numbers = {visitors:-1, downloads:-1};
+  const format = new Intl.NumberFormat('ko-KR');
+  let recorded = false;
+  let updating = false;
+  let lastRead = 0;
+  panel.hidden = false;
+
+  // Only relay confirmed totals between tabs. Receiving a message never writes to Firebase.
+  let channel;
+  try {
+    channel = new BroadcastChannel('questionschool.angels.totals.v1');
+    channel.onmessage = ({data}) => {
+      for (const key of Object.keys(numbers)) show(key,data?.[key]);
+    };
+  } catch { /* Browser storage restrictions can disable cross-tab messaging. */ }
+
+  function show(key, value) {
+    if (Number.isSafeInteger(value) && value >= numbers[key] && value >= 0) {
+      numbers[key] = value;
+      document.getElementById(key).textContent = format.format(value);
+    }
+  }
+  async function request(key) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(base + (key ? '/' + key : '') + '.json', {
+        method:key ? 'PUT' : 'GET', cache:'no-store',
+        credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
+        keepalive:true, body:key ? JSON.stringify({'.sv':{increment:1}}) : undefined
+      });
+      if (!response.ok) throw Error('Counter offline');
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  function alreadyVisited() {
+    if (recorded) return true;
+    for (const store of ['localStorage','sessionStorage']) {
+      try { if (window[store].getItem(visitorKey) === '1') return true; } catch {}
+    }
+    return false;
+  }
+  async function visit() {
+    if (alreadyVisited()) return;
+    const count = await request('visitors');
+    recorded = true;
+    for (const store of ['localStorage','sessionStorage']) {
+      try { window[store].setItem(visitorKey,'1'); break; } catch {}
+    }
+    show('visitors',count);
+  }
+  async function refresh() {
+    if (updating || document.hidden || document.prerendering) return;
+    updating = true;
+    try {
+      if (!alreadyVisited()) {
+        try {
+          if (navigator.locks) await navigator.locks.request(visitorKey,visit);
+          else await visit();
+        } catch { /* A blocked write should not hide values we can still read. */ }
+      }
+      const counts = await request();
+      for (const key of Object.keys(numbers)) show(key,counts?.[key] ?? 0);
+      lastRead = Date.now();
+      channel?.postMessage(numbers);
+    } catch {
+      // Leave unavailable totals as dashes, and keep the last figures if known.
+    } finally {
+      updating = false;
+    }
+  }
+  async function download() {
+    if (!navigator.onLine) return;
+    try {
+      const count = await request('downloads');
+      if (Number.isSafeInteger(count)) {
+        show('downloads',count);
+        channel?.postMessage({downloads:count});
+      } else await refresh();
+    } catch { /* Never block a PNG save or replay an uncertain write. */ }
+  }
+  window.addEventListener('online',refresh);
+  window.addEventListener('pageshow',event=>{ if (event.persisted) refresh(); });
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden) refresh();
+  });
+  // Recheck other browsers' activity only while the footer is in view.
+  if ('IntersectionObserver' in window) {
+    let timer;
+    new IntersectionObserver(([entry])=>{
+      clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      if (lastRead && Date.now()-lastRead > 30000) refresh();
+      timer = setInterval(refresh,60000);
+    }).observe(panel);
+  }
+  refresh();
+  return {download};
+})();
 </script>
 <script>
 'use strict';
@@ -1211,6 +1356,7 @@ download.addEventListener('click', async () => {
   saveStatus.textContent = '';
   try {
     await downloadCard(angelCards[current], art.src);
+    totals.download();
   } catch (error) {
     console.error(error);
     if (current >= 0) saveStatus.textContent = '이미지를 저장하지 못했습니다. 브라우저에서 다시 시도해 주세요.';

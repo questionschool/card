@@ -514,26 +514,6 @@ footer svg { width:.9rem;height:.9rem; }
   border-top-color: var(--tip-ink, #583220);
   border-bottom: 0;
 }
-
-.details #book-tip {
-  --tip-ink: #29466e;
-  top: calc(100% + 7px);
-  bottom: auto;
-}
-
-.details #book-tip::after {
-  top: auto;
-  bottom: 100%;
-  translate: -50% 1px;
-  rotate: 180deg;
-}
-
-/* Keep the gap under the date link hoverable on the way to the bubble. */
-.details #book-tip::before {
-  content: "";
-  position: absolute;
-  inset: -7px 0 100%;
-}
 </style>
 </head>
 <body>
@@ -583,7 +563,7 @@ footer svg { width:.9rem;height:.9rem; }
     <noscript>카드를 보려면 자바스크립트를 켜 주세요.</noscript>
   </main>
   <footer>
-    <div id="totals" role="group" aria-label="모아보기와 새해의 수호천사 누적 이용 현황" hidden>
+    <div id="totals" role="group" aria-label="수호천사 세 사이트 누적 이용 현황" hidden>
       <span class="total">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20v-1a7 5.4 0 0 1 14 0v1M16 4.4a3.5 3.5 0 0 1 0 6.5M18 14a5.3 5.3 0 0 1 4 5v1"/></svg>
         누적 방문자 <span><strong id="visitors">—</strong>명</span>
@@ -704,8 +684,6 @@ function renderCard(card, image) {
   }
 
   // Reflow at a fixed resolution, independent of viewport, scroll and device scale.
-  // The printed address stays the same when opened offline or on localhost.
-  const siteAddress = 'card.questionschool.net/angel2027';
   const title = paragraph('Your Angel Card', 'italic 48px Georgia, "Times New Roman", serif', 60, '#b17462');
   const spaceBelowTitle = 36;
   const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#482417');
@@ -739,8 +717,7 @@ function renderCard(card, image) {
       goldHeart(600, y + 14);
     } },
     description,
-    original,
-    paragraph(siteAddress, '34px Georgia, serif', 46, '#99422c')
+    original
   ];
   const gaps = blocks.length - 1;
   const textHeight = blocks.reduce((sum, block) => sum + block.height, 0);
@@ -790,12 +767,12 @@ const totals = (() => {
   const live = 'https://card.questionschool.net';
   const remote = 'https://questionschool-angel-2027-default-rtdb.asia-southeast1.firebasedatabase.app/totals';
   const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && ['8779','8797'].includes(location.port);
-  const published = location.origin === live && /^\/(?:angels|angel2027)\//.test(location.pathname);
+  const published = location.origin === live && /^\/(?:angel|angels|angel2027)(?:\/|$)/.test(location.pathname);
   const base = local ? '/test-counter' : published ? remote : '';
   if (!base) return {download() {}};
 
   const panel = document.getElementById('totals');
-  // Keep the original marker and lock so earlier visitors count once across both pages.
+  // All three pages share the original marker and lock, including earlier visits.
   const visitorKey = 'questionschool.angel2027.visit.v1';
   const numbers = {visitors:-1, downloads:-1};
   const format = new Intl.NumberFormat('ko-KR');
