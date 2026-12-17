@@ -865,17 +865,24 @@ function renderCard(card, image) {
   const siteAddress = 'card.questionschool.net/angel2027';
   const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#482417');
   const englishName = paragraph(card.en, 'italic 46px Georgia, "Times New Roman", serif', 58, '#99422c');
-  // Keep the bilingual name together. On the PNG only the Korean body is printed.
   const description = paragraph(card.message, '500 48px ' + serif, 78, '#422c20');
-  const size = Math.min(512, Math.max(386, 880 - description.height));
-  const blocks = [
-    paragraph('2027 수호천사', '600 42px ' + serif, 56, '#99422c'),
-    { height: size, paint(y) {
+  const original = paragraph(card.original, 'italic 32px Georgia, "Times New Roman", serif', 45, '#715445');
+  // Give longer bilingual readings more room before scaling any of the type.
+  const maxHeight = 1320;
+  const minGap = 24;
+  const illustration = {
+    height: 0,
+    paint(y) {
+      const size = this.height;
       ctx.save();
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(image, 600 - size / 2, Math.round(y), size, size);
       ctx.restore();
-    } },
+    }
+  };
+  const blocks = [
+    paragraph('2027 수호천사', '600 42px ' + serif, 56, '#99422c'),
+    illustration,
     { height: koreanName.height + englishName.height, paint(y) {
       koreanName.paint(y);
       englishName.paint(y + koreanName.height);
@@ -887,12 +894,17 @@ function renderCard(card, image) {
       goldHeart(600, y + 14);
     } },
     description,
+    original,
     paragraph(siteAddress, '34px Georgia, serif', 46, '#99422c')
   ];
-  const content = blocks.reduce((sum, block) => sum + block.height, 0);
-  const gap = Math.max(24, (1320 - content) / (blocks.length - 1));
-  const height = content + gap * (blocks.length - 1);
-  const scale = Math.min(1, 1320 / height);
+  const gaps = blocks.length - 1;
+  const textHeight = blocks.reduce((sum, block) => sum + block.height, 0);
+  const available = maxHeight - textHeight - minGap * gaps;
+  illustration.height = Math.min(512, Math.max(300, available));
+  const content = textHeight + illustration.height;
+  const gap = Math.max(minGap, (maxHeight - content) / gaps);
+  const height = content + gap * gaps;
+  const scale = Math.min(1, maxHeight / height);
   ctx.translate(600, 750);
   ctx.scale(scale, scale);
   ctx.translate(-600, -height / 2);
