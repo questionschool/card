@@ -222,14 +222,51 @@ main:not(.waiting) {
   min-height: calc(100vh - 3rem);
   min-height: calc(100svh - 3rem);
 }
-main.waiting + footer { display: none; }
+main.waiting + footer #source-link,
+main.waiting + footer:has(#totals[hidden]) { display: none; }
 footer {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   min-height: 3rem;
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: linear-gradient(transparent, #fff7e8d9 34%, #fff7e8f7 80%);
+}
+body:has(#totals:not([hidden])) main.waiting {
+  min-height:calc(100svh - 2.65rem);
+  padding-bottom:calc(25svh - 2.65rem);
+}
+body:has(#totals:not([hidden])) main:not(.waiting) {
+  min-height:calc(100svh - 5.4rem);
+}
+footer:has(#totals:not([hidden])) {
+  min-height:2.65rem;
+  background:linear-gradient(transparent, #fff7e8ee 1rem, #fff7e8fc);
+}
+#totals:not([hidden]) {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(.55rem,2.5vw,1rem);
+  min-height:2.65rem;
+  padding:.8rem .3rem .15rem;
+  font-size:clamp(.77rem,3.45vw,.93rem);
+  font-weight:550;
+  line-height:1.4;
+  color:#613c2b;
+  text-shadow:0 1px 2px #fffbec;
+  letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;
+}
+.total { display:inline-flex; gap:.32em; align-items:center; white-space:nowrap; }
+.total + .total { border-left:1px solid #bb9572; padding-left:clamp(.55rem,2.5vw,1rem); }
+.total svg { width:1.1em; height:1.1em; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.8; }
+.total strong { font-weight:750; letter-spacing:0; color:#22529b; }
+#downloads { color:#a82e1b; }
+@media(max-width:365px) {
+  .total svg {display:none;}
+  .total {white-space:normal; word-break:keep-all; flex-wrap:wrap; justify-content:center;}
 }
 #source-link {
   display: inline-flex;
@@ -710,6 +747,16 @@ main:not(.waiting) { padding-bottom: clamp(.625rem, 1.3svh, 1rem); }
     <noscript>카드를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
   <footer>
+    <div id="totals" role="group" aria-label="누적 이용 현황" hidden>
+      <span class="total">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7.5" r="3.6"/><path d="M2 20v-1a7 5.4 0 0 1 14 0v1M16 4.4a3.5 3.5 0 0 1 0 6.5M18 14a5.3 5.3 0 0 1 4 5v1"/></svg>
+        누적 방문자 <span><strong id="visitors">—</strong>명</span>
+      </span>
+      <span class="total">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        카드 다운로드 <span><strong id="downloads">—</strong>회</span>
+      </span>
+    </div>
     <a id="source-link" href="https://innerlinks.com/angel-cards" target="_blank" rel="noopener noreferrer" title="The Original Angel Cards (새 탭)">
       <span lang="en">The Original Angel Cards</span>
       <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
@@ -954,6 +1001,98 @@ async function downloadCard(card, displayed) {
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 }
+</script>
+<script>
+'use strict';
+
+// The counters are independent of the draw history and never receive the card name.
+const totals = (() => {
+  const live = 'https://card.questionschool.net';
+  const remote = 'https://questionschool-angel-2027-default-rtdb.asia-southeast1.firebasedatabase.app/totals';
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.port === '8797';
+  const base = local ? '/test-counter' : location.origin === live && location.pathname.startsWith('/angel2027/') ? remote : '';
+  if (!base) return {download() {}};
+
+  const panel = document.getElementById('totals');
+  const visitorKey = 'questionschool.angel2027.visit.v1';
+  const numbers = {visitors:-1, downloads:-1};
+  const format = new Intl.NumberFormat('ko-KR');
+  let recorded = false;
+  let updating = false;
+  let lastRead = 0;
+  panel.hidden = false;
+
+  function show(key, value) {
+    if (Number.isSafeInteger(value) && value >= numbers[key] && value >= 0) {
+      numbers[key] = value;
+      document.getElementById(key).textContent = format.format(value);
+    }
+  }
+  async function request(key) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    try {
+      const response = await fetch(base + (key ? '/' + key : '') + '.json', {
+        method:key ? 'PUT' : 'GET', cache:'no-store',
+        credentials:'omit', referrerPolicy:'no-referrer', signal:controller.signal,
+        keepalive:true, body:key ? JSON.stringify({'.sv':{increment:1}}) : undefined
+      });
+      if (!response.ok) throw Error('Counter offline');
+      return await response.json();
+    } finally {
+      clearTimeout(timeout);
+    }
+  }
+  function alreadyVisited() {
+    if (recorded) return true;
+    for (const store of ['localStorage','sessionStorage']) {
+      try { if (window[store].getItem(visitorKey) === '1') return true; } catch {}
+    }
+    return false;
+  }
+  async function visit() {
+    if (alreadyVisited()) return;
+    const count = await request('visitors');
+    recorded = true;
+    for (const store of ['localStorage','sessionStorage']) {
+      try { window[store].setItem(visitorKey,'1'); break; } catch {}
+    }
+    show('visitors',count);
+  }
+  async function refresh() {
+    if (updating || document.hidden || document.prerendering) return;
+    updating = true;
+    try {
+      if (!alreadyVisited()) {
+        try {
+          if (navigator.locks) await navigator.locks.request(visitorKey,visit);
+          else await visit();
+        } catch { /* A blocked write should not hide values we can still read. */ }
+      }
+      const counts = await request();
+      for (const key of Object.keys(numbers)) show(key,counts?.[key] ?? 0);
+      lastRead = Date.now();
+    } catch {
+      // Leave unavailable totals as dashes, and keep the last figures if known.
+    } finally {
+      updating = false;
+    }
+  }
+  async function download() {
+    if (!navigator.onLine) return;
+    try {
+      const count = await request('downloads');
+      if (Number.isSafeInteger(count)) show('downloads',count);
+      else await refresh();
+    } catch { /* Never block a PNG save or replay an uncertain write. */ }
+  }
+  window.addEventListener('online',refresh);
+  document.addEventListener('visibilitychange',()=>{
+    if (!document.hidden && (!lastRead || Date.now()-lastRead > 30000)) refresh();
+  });
+  refresh();
+  return {download};
+})();
 </script>
 <script>
 'use strict';
@@ -1206,6 +1345,7 @@ download.addEventListener('click', async () => {
   saveStatus.textContent = '';
   try {
     await downloadCard(angelCards[current], art);
+    totals.download();
   } catch (error) {
     console.error(error);
     if (current >= 0) saveStatus.textContent = '이미지를 저장하지 못했습니다. 브라우저에서 다시 시도해 주세요.';
