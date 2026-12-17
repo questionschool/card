@@ -216,6 +216,26 @@ main { flex: 1; min-width:0; width:100%; }
 #catalog-search::-webkit-search-cancel-button { -webkit-appearance:none; }
 #catalog-search::placeholder { color:#836f60; letter-spacing:-.025em; }
 #clear { position:absolute; right:0; width:2.75rem; height:2.75rem; border-radius:50%; color:#785538; }
+.choices { display:flex; align-items:stretch; gap:.7rem; }
+.version {
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:.45rem;
+  padding-inline:1rem;
+  color:var(--blue);
+  font-weight:600;
+  font-size:.96rem;
+  white-space:nowrap;
+  border-radius:2rem;
+  background:var(--card);
+  border:1px solid #cfbf9f;
+}
+.version svg { width:1em; height:1em; stroke-width:2.25; }
+.version select { position:absolute; inset:0; width:100%; height:100%; opacity:0; font:inherit; font-size:1rem; cursor:pointer; }
+.version:focus-within { outline:3px solid var(--blue); outline-offset:2px; }
+.version:hover { border-color:var(--blue); }
 .sort {
   background:#f3e8d2;
   padding: .25rem;
@@ -232,6 +252,13 @@ main { flex: 1; min-width:0; width:100%; }
   border-radius: 1.5rem;
   white-space:nowrap;
   transition: background .15s, color .15s;
+}
+.sort .direction { display:none; width:1em; height:1em; stroke-width:2.2; }
+.sort [data-direction] { gap:.18rem; }
+.sort [data-direction] .direction { display:block; }
+.sort [data-direction="desc"] .direction { rotate:180deg; }
+@media(min-width:761px) {
+  .sort [data-mode]:not([data-mode="random"]) { min-width:8rem; }
 }
 .sort button[aria-pressed="true"], #reset {
   color: white;
@@ -317,9 +344,11 @@ footer svg { width:.9rem;height:.9rem; }
   overscroll-behavior:contain;
 }
 #detail::backdrop { background:#261b18a6; backdrop-filter:blur(5px); }
-.paper { position:relative; padding:2.75rem 2.5rem 1.85rem; }
+.paper { position:relative; padding:1.35rem 2.5rem 1.85rem; }
 .paper::before { content:""; position:absolute; inset:.72rem; border:2rem solid transparent; border-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5NiIgaGVpZ2h0PSI5NiIgdmlld0JveD0iMCAwIDk2IDk2IiBmaWxsPSJub25lIj4KICA8cGF0aCBzdHJva2U9IiNkY2E2NGQiIHN0cm9rZS13aWR0aD0iMSIgZD0iTTIwIC41SDc2QTE5LjUgMTkuNSAwIDAgMCA5NS41IDIwVjc2QTE5LjUgMTkuNSAwIDAgMCA3NiA5NS41SDIwQTE5LjUgMTkuNSAwIDAgMCAuNSA3NlYyMEExOS41IDE5LjUgMCAwIDAgMjAgLjVaIi8+CiAgPGRlZnM+CiAgICA8cGF0aCBpZD0iaGVhcnQiIGZpbGw9IiNkNjQ1MzIiIGQ9Ik02IDExLjVDNC4zIDkuOSAwIDcuMSAwIDMuOSAwIC40IDQuMS0uNiA2IDIuNyA3LjktLjYgMTIgLjQgMTIgMy45IDEyIDcuMSA3LjcgOS45IDYgMTEuNVoiLz4KICA8L2RlZnM+CiAgPHVzZSBocmVmPSIjaGVhcnQiIHg9IjAiIHk9IjAiLz4KICA8dXNlIGhyZWY9IiNoZWFydCIgeD0iODQiIHk9IjAiLz4KICA8dXNlIGhyZWY9IiNoZWFydCIgeD0iMCIgeT0iODQiLz4KICA8dXNlIGhyZWY9IiNoZWFydCIgeD0iODQiIHk9Ijg0Ii8+Cjwvc3ZnPgo=") 32; pointer-events:none; }
-#close { position:absolute; top:1.25rem; right:1.85rem; border-radius:50%; width:2.75rem;height:2.75rem; font-size:1.34rem; }
+.detail-head { display:flex; align-items:center; justify-content:space-between; }
+#card-title { color:#984634; font:italic 1.2rem/1.35 var(--latin); }
+#close { margin-right:-.55rem; border-radius:50%; width:2.75rem;height:2.75rem; font-size:1.34rem; }
 #reading { display:grid; grid-template-columns:minmax(0,41%) minmax(0,1fr);gap:clamp(1.6rem,3vw,2.6rem);align-items:center; text-align:center; padding: .5rem 0 1.5rem; }
 .picture { display:grid; align-items:center; justify-items:center; }
 .picture > * { grid-area:1/1; }
@@ -333,13 +362,25 @@ footer svg { width:.9rem;height:.9rem; }
 #message { font:500 1.1rem/1.78 var(--serif); letter-spacing:-.025em; word-break:keep-all; overflow-wrap:anywhere; text-wrap:balance; }
 #original { font:italic 1.04rem/1.46 var(--latin); color:#705541; margin-top:.85rem; text-wrap:balance; }
 .detail-nav { padding-top:.7rem;border-top:1px solid var(--edge); display:flex;justify-content:space-between;align-items:center; }
-.detail-nav button { font-size:1rem; font-weight:550; gap:.32rem; min-height:2.75rem; padding-inline:.65rem; border-radius:2rem; }
+.detail-nav button { font-size:1rem; font-weight:550; gap:.32rem; min-height:2.75rem; padding-inline:.65rem; border-radius:2rem; white-space:nowrap; }
 #prev { margin-left:-.6rem; }
 #next { margin-right:-.6rem; }
-#back { color:var(--blue); }
-.detail-nav button:disabled { visibility:hidden; }
+#download { color:var(--blue); }
+#download[aria-disabled="true"] { opacity:.55; cursor:default; }
+#prev:disabled, #next:disabled { visibility:hidden; }
+#save-status { text-align:center; font-size:.9rem; color:var(--red); }
+#save-status:not(:empty) { margin-top:.55rem; }
 @media(max-width:1140px) { #catalog-list {grid-template-columns:repeat(5,minmax(0,1fr));} }
 @media(max-width:935px) { #catalog-list {grid-template-columns:repeat(4,minmax(0,1fr));} }
+@media(min-width:761px) and (max-width:940px) {
+  .tools {gap:.65rem;}
+  .choices {gap:.4rem;}
+  .version {padding-inline:.7rem;}
+  .sort button {padding-inline:.48rem;}
+  .sort [data-mode]:not([data-mode="random"]) {min-width:6.65rem;}
+  #catalog-search {font-size:.9rem;}
+  #catalog-search::placeholder {font-size:.83rem;}
+}
 @media(max-width:800px) {
   .tools {gap:.7rem;}
   #catalog-search {padding-left:2.3rem; padding-right:2.1rem;}
@@ -349,8 +390,10 @@ footer svg { width:.9rem;height:.9rem; }
   #catalog-list {grid-template-columns:repeat(3,minmax(0,1fr));gap:.85rem;}
   .tools { grid-template-columns: auto 1fr; gap:.7rem .9rem; }
   .searchbox { justify-self:end; height:2.7rem; }
-  .sort {grid-column:1/-1;justify-self:stretch;display:grid;grid-template-columns:1fr 1fr 1fr;}
-  .sort button {min-height:2.55rem;padding-inline:.3rem;}
+  .choices {grid-column:1/-1;gap:.55rem;}
+  .version {padding-inline:.8rem; font-size:.92rem; gap:.25rem;}
+  .sort {flex:1;display:grid;grid-template-columns:.78fr 1fr 1fr;}
+  .sort button {min-height:2.55rem;padding-inline:.25rem;}
   .bar { padding:.65rem 0; margin-bottom:.35rem; }
   .tile { scroll-margin-top:8.5rem; }
   .tile .ko { font-size:1.22rem; }
@@ -359,8 +402,8 @@ footer svg { width:.9rem;height:.9rem; }
   #home {width:5rem;}
   h1 {font-size:2rem;}
   #detail {width:min(94%, 31rem); max-height:96dvh;}
-  .paper {padding:2rem 1.8rem 1.25rem;}
-  #close {top:1rem; right:1.35rem;}
+  .paper {padding:1rem 1.8rem 1.25rem;}
+  #card-title {font-size:1.11rem;}
   .paper::before {inset:.52rem;border-width:1.6rem;}
   #reading {display:block;padding:.1rem 0 1.15rem;}
   .picture { width: min(58%,26svh,13rem); margin:0 auto .8rem; }
@@ -389,15 +432,25 @@ footer svg { width:.9rem;height:.9rem; }
   #count strong {font-size:1.21rem;}
   #catalog-search::placeholder {font-size:.9rem;}
   #clear {width:2.2rem;}
-  .sort button {font-size:.92rem;}
+  .choices {gap:.36rem;}
+  .version {padding-inline:.6rem; font-size:.88rem; gap:.18rem;}
+  .sort button {font-size:.875rem;padding-inline:.12rem;}
+  .sort {grid-template-columns:.7fr 1fr 1fr;}
   .tools {gap:.55rem .7rem;}
   .paper {padding-inline:clamp(1.35rem,7vw,2.1rem);}
   .detail-nav button {font-size:.94rem;}
 }
+@media(max-width:415px) {
+  .sort {grid-template-columns:.56fr 1fr 1fr;}
+  .sort [data-mode="random"] svg {display:none;}
+  .sort button, .version {font-size:.85rem;}
+}
 @media(max-width:365px) {
+  .art-label {display:none;}
+  .version {padding-inline:.42rem;}
   #catalog-search::placeholder {font-size:.8rem;}
   .tools {gap:.55rem .45rem;}
-  .sort button {font-size:.86rem;}
+  .sort button {font-size:.8rem;}
   .detail-nav button {gap:.15rem;font-size:.87rem;padding-inline:.4rem;}
   .tile .long {line-height:1.08;}
 }
@@ -424,13 +477,23 @@ footer svg { width:.9rem;height:.9rem; }
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6L18 18M6 18L18 6"/></svg>
           </button>
         </div>
+        <div class="choices">
         <div class="sort" role="group" aria-label="카드 정렬">
           <button type="button" data-mode="random" aria-pressed="true" title="누를 때마다 다시 섞기">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h1.8c4.5 0 9.3 12 13.4 12H22m-4-4 4 4-4 4M3 18h1.8c1.7 0 3.5-2 5.1-4.3m4-4C15.2 7.8 16.7 6 18.2 6H22m-4-4 4 4-4 4"/></svg>
             랜덤
           </button>
-          <button type="button" data-mode="ko" aria-pressed="false">한글 이름순</button>
-          <button type="button" data-mode="en" aria-pressed="false">영어 이름순</button>
+          <button type="button" data-mode="ko" aria-pressed="false">한글 이름순<svg class="direction" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg></button>
+          <button type="button" data-mode="en" aria-pressed="false">영어 이름순<svg class="direction" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 17V3M4 9l6-6 6 6"/></svg></button>
+        </div>
+        <label class="version">
+          <span aria-hidden="true"><span class="art-label">그림 </span>버전 <span id="version-number">1</span></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+          <select id="version" aria-label="그림 버전 교체">
+            <option value="crayon">그림 버전 1 · 크레용</option>
+            <option value="pastel">그림 버전 2 · 파스텔</option>
+          </select>
+        </label>
         </div>
       </div>
     </div>
@@ -452,9 +515,12 @@ footer svg { width:.9rem;height:.9rem; }
   </button>
   <dialog id="detail" aria-labelledby="name" aria-describedby="message original">
     <div class="paper">
-      <button type="button" id="close" aria-label="닫고 목록으로" autofocus>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
-      </button>
+      <div class="detail-head">
+        <p lang="en" id="card-title">Your Angel Card</p>
+        <button type="button" id="close" aria-label="닫고 목록으로" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M5 19 19 5"/></svg>
+        </button>
+      </div>
       <div id="reading" aria-live="polite" aria-atomic="true">
         <div class="picture">
           <img id="art" width="512" height="512" alt="">
@@ -471,18 +537,162 @@ footer svg { width:.9rem;height:.9rem; }
         <button type="button" id="prev" aria-label="이전 카드">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>이전
         </button>
-        <button type="button" id="back">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>목록으로
+        <button type="button" id="download" title="현재 카드를 PNG 이미지로 저장" aria-disabled="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>이미지로 다운로드
         </button>
         <button type="button" id="next" aria-label="다음 카드">다음
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
         </button>
       </div>
+      <p id="save-status" role="status"></p>
     </div>
   </dialog>
   <script>
 const angelCards = [{"slug": "abundance", "ko": "풍요", "en": "Abundance", "message": "너그러운 마음을 기르세요. 어디에서든 나와 다른 모든 이에게 돌아갈 몫이 넉넉하다는 듯이 행동해 보세요. 기꺼이, 아낌없이 나누세요.", "original": "Cultivate an attitude of generosity and act as though there is plenty for you and for everyone, everywhere. Give freely and generously."}, {"slug": "acceptance", "ko": "수용", "en": "Acceptance", "message": "자신이 그럴 만한 가치가 없다는 생각을 안개처럼 걷히게 하세요. 한 걸음 앞으로 나아가 삶이 다가오는 그대로 끌어안으세요. 품어 주고 허용하는 법을 익혀 보세요.", "original": "Let the mist of unworthiness evaporate. Move forward and embrace life as it presents itself to you. Practice the art of inclusion and allowing."}, {"slug": "adventure", "ko": "모험", "en": "Adventure", "message": "당신의 삶은 커다란 모험입니다. 위험을 감수하고 미지의 세계를 탐험하세요. 결말을 미리 정해 두지 말고 활짝 열린 넓은 세상으로 길을 떠나세요.", "original": "Your life is a grand adventure. Take risks. Explore the unknown. Journey forth into the great, wide open without preplanned outcomes."}, {"slug": "authenticity", "ko": "진정성", "en": "Authenticity", "message": "당신만이 가진 재료를 보태세요. 있는 그대로의 자신을 드러내고 표현해 보세요. 가려 두었던 당신 고유의 모습을 꺼내어, 그 안에 깃든 순수한 가능성을 실현하세요.", "original": "Add your unique ingredients to the mix. Be real. Express yourself. Uncloak your originality and manifest your pure potential."}, {"slug": "awakening", "ko": "깨어남", "en": "Awakening", "message": "당신 안에서 잠들거나 무뎌진 곳, 잊고 지내던 곳까지 햇살이 비치게 하세요. 눈을 비벼 잠을 털어 내고 새벽을 맞으세요.", "original": "Let the sun illuminate parts of you that are dormant, numb, or forgotten. Rub the sleep from your eyes and welcome the new dawn."}, {"slug": "balance", "ko": "균형", "en": "Balance", "message": "흔들림 없이 절도를 지킬 자리를 잡으세요. 변화 한가운데서도 균형을 이루고 평화롭게 공존할 자리를 찾으세요.", "original": "Hold a point of steadiness and moderation. Find a point of equilibrium and peaceful coexistence in the midst of change."}, {"slug": "beauty", "ko": "아름다움", "en": "Beauty", "message": "마음이 고요하고 그 무엇도 해하려는 뜻이 없을 때, 비로소 자연의 아름다움이 보입니다. 사람의 아름다움도 그렇습니다.", "original": "The beauty of nature can only be perceived with a serene mind and harmless heart. So, too, is it with the beauty of people."}, {"slug": "birth", "ko": "탄생", "en": "Birth", "message": "탄생은 한 차원에서 다른 차원으로 넘어가는 순간을 알립니다. 새로운 생명과 새로운 생각, 새로운 형태가 세상에 모습을 드러냅니다.", "original": "Birth marks the shift from one dimension to another. New life, new ideas, new forms come into being."}, {"slug": "celebration", "ko": "축하", "en": "Celebration", "message": "당신에게 소중한 것이 무엇인지 알아보고 음미할 시간을 내세요. 축제를 열어 그것을 기리세요. 기뻐하고 마음껏 즐기며 잔치를 누리세요.", "original": "Take time to recognize and savor what is important to you and honor it with festivities. Rejoice, have fun, and enjoy the party."}, {"slug": "clarity", "ko": "명료함", "en": "Clarity", "message": "혼란을 걷어 내어 맑은 눈으로 보세요. 자신의 뜻에 집중하고 솔직하고 분명하게 표현하세요. 내 생각을 투영하거나 판단하거나 지레짐작하는 일 없이 세상을 있는 그대로 바라보세요.", "original": "Clear your perceptions free of confusion. Focus on intent and straightforward expression. See the world as it is without your projections, judgments, and assumptions."}, {"slug": "commitment", "ko": "헌신", "en": "Commitment", "message": "자신이 한 말을 지키세요. 당신이 가는 길을 한결같이 걸으세요. 삶에서 만나는 선택과 할 일이 끊임없이 바뀌는 가운데서도 믿을 만한 사람으로 남아, 하는 일에 마음을 다하세요.", "original": "Honor your words. Stay steadfast on your path. Remain dependable and engaged amid the flux of life's choices and activities."}, {"slug": "communication", "ko": "소통", "en": "Communication", "message": "소통은 내면에서 겪는 일과 밖으로 드러내는 표현을 잇는 중요한 고리입니다. 느낌과 생각을 기꺼이 나눌 때 자신과 타인, 주변 환경과 더욱 의미 있는 관계를 맺을 수 있습니다.", "original": "A vital link between your interior experience and outward expression. Willingness to share your feelings and thoughts can engage you in more meaningful relationships to yourself, others, and your environment."}, {"slug": "compassion", "ko": "자비", "en": "Compassion", "message": "자비는 나와 타인의 아픔을 함께 품으며 사람의 처지를 가슴으로 이해하는 마음입니다. 그 마음은 판단을 녹이고 수용할 길을 열어 줍니다. 고통을 덜어 주고 싶은 진실한 바람입니다.", "original": "Heartfelt understanding of the human condition that encompasses the pain in oneself and others, dissolves judgment, and opens the way for acceptance. Sincere desire to alleviate suffering."}, {"slug": "contentment", "ko": "자족", "en": "Contentment", "message": "지금 당신의 삶에 있는 것을 음미하세요. 창조는 끝없이 이어지는 과정입니다. 더 이루려는 애씀을 내려놓고, 만족감과 기쁜 충만함 속에서 쉬세요.", "original": "Savor what is in your life now. The creative process is never finished. Let go of striving and rest in satisfaction and joyous fulfillment."}, {"slug": "courage", "ko": "용기", "en": "Courage", "message": "눈앞에 놓인 일을 두려움 없이 똑바로 마주하세요. 가슴에 품은 진실을 찾아 그에 따라 행동하세요.", "original": "Face what is in front of you squarely and fearlessly. Discover the truth held in your heart and act on it."}, {"slug": "creativity", "ko": "창조성", "en": "Creativity", "message": "삶은 수많은 가능성을 지닌 창조의 과정입니다. 미리 품어 온 생각과 감정과 믿음을 넘어, 지금 당신만의 방식으로 표현해 보세요.", "original": "Life is a creative process with many possibilities. Move beyond any preconceived thoughts, feelings, and beliefs, and engage with your unique expression now."}, {"slug": "delight", "ko": "기쁨", "en": "Delight", "message": "어린아이의 순수함과 새로움으로 다가가세요. 날마다 마주하는 관계와 사건, 일 하나하나에 즐거움과 경이로움을 불어넣으세요.", "original": "An approach of childlike innocence and freshness. Bring pleasure and enchantment to each relationship, event, and task of everyday life."}, {"slug": "depth", "ko": "깊이", "en": "Depth", "message": "더 깊이 들어가세요. 알아차림의 문턱 아래에 있는 것에 주의를 기울이세요. 겉모습 아래로 잠겨 들어가 실제로 일어나는 일에 응답하세요.", "original": "Go deeper. Pay attention to what is beneath the threshold of awareness. Dive below surface appearances and respond to what is really going on."}, {"slug": "discernment", "ko": "통찰력", "en": "Discernment", "message": "예리한 눈으로 차이를 분명히 가려내고 지혜롭게 선택하세요. 내면의 나침반을 믿고 자신 있게 나아가세요.", "original": "Use your sharp-sightedness to make clear distinctions and wise choices. Move forward with confidence in your inner compass."}, {"slug": "education", "ko": "교육", "en": "Education", "message": "삶이 펼쳐 보이는 다채로운 무늬에서 배우는 힘을 기르세요. 교육과정 전체를 짤 수는 없어도, 지금 어떤 과목을 듣고 배운 것을 어떻게 쓸지는 선택할 수 있습니다.", "original": "Cultivate your ability to learn from life's rich patterns. You may not be able to establish the curriculum, but you can elect what courses to take at any given time and how to apply your knowledge."}, {"slug": "efficiency", "ko": "효율", "en": "Efficiency", "message": "에너지와 자원과 시간을 지혜롭게 쓰세요. 그렇게 찾은 길은 두 지점을 잇는 최단 거리가 아닐 수도 있습니다. 그러나 필요한 것을 가장 두루 아우르며 목적에 이르는 길입니다.", "original": "Wise use of energy, resources, and time. It may not be the shortest route from point to point, but the most inclusive and effective."}, {"slug": "enthusiasm", "ko": "열정", "en": "Enthusiasm", "message": "생기 있게 깨어 지금 이 순간을 맞으세요! 스스로를 옭아매던 것을 풀어 주세요. 삶에 대한 당신의 열정이 다른 이의 기운을 북돋고 새로운 기회를 낳도록 하세요.", "original": "Be present with zestful alertness! Loosen your constraints and let your passion for life uplift others and generate new opportunities."}, {"slug": "expansiveness", "ko": "확장", "en": "Expansiveness", "message": "위로, 바깥으로 자신을 여세요. 지금 놓인 상황을 넘어 더 높이 올라서 보세요. 시야를 넓히고 당신의 삶에 더 많은 것을 품으세요. 멈추지 말고 자라며 자신을 펼쳐 가세요.", "original": "Open upwards and outwards. Rise above your current context. Widen your perspective and let your life be more inclusive. Keep growing and unfolding."}, {"slug": "expectancy", "ko": "기대", "en": "Expectancy", "message": "지금을 대하는 태도가 앞으로 겪을 일을 빚습니다. 밝은 전망을 품으세요. 기적이 일어날 수 있음을 기억하고 뜻밖의 일에 마음을 열어 두세요.", "original": "Your attitude toward the present builds your experience of the future. Hold a positive outlook. Stay miracle-minded and open to surprises."}, {"slug": "exploration", "ko": "탐험", "en": "Exploration", "message": "어떤 가능성이 있는지 살펴보세요. 호기심과 흥미를 키우고 이미 알고 익숙한 곳을 넘어가세요. 생각을 흔들어 깨우는 열린 질문을 던지고, 놀랍고 신선한 대답을 기대하세요.", "original": "Investigate the possibilities. Cultivate curiosity and interest. Go beyond the known and familiar. Ask provocative, open-ended questions and anticipate remarkable, refreshing answers."}, {"slug": "faith", "ko": "믿음", "en": "Faith", "message": "머리로는 아무것도 이해되지 않을 때에도 가슴으로는 흔들림 없이 아는 것, 그것이 믿음입니다. 낙관은 믿음이 행동으로 드러난 모습입니다.", "original": "The unshakable knowing of the heart when nothing makes sense to the mind. Optimism is an expression of faith in action."}, {"slug": "flexibility", "ko": "유연성", "en": "Flexibility", "message": "목표를 시야에 둔 채 진로를 바로잡을 수 있는 힘입니다. 좁은 생각을 내려놓고 흐름에 마음을 열어 두세요. 새로 알게 되는 것을 그때그때 받아들이세요.", "original": "Ability to course correct without losing sight of the goal. Let go of narrow-mindedness, stay open to the flow, and keep current with new information."}, {"slug": "forgiveness", "ko": "용서", "en": "Forgiveness", "message": "원망과 판단과 두려움을 놓아주세요. 상처와 분노를 계속 붙드는 데 쏟던 힘을 거두세요. 용서한다는 것은 인간의 본성과 화해한 세상에서 살아가는 일입니다.", "original": "Let go of resentments, judgments, and fears, and reduce your investment in staying hurt or angry. To forgive is to live in a world that is at peace with human nature."}, {"slug": "freedom", "ko": "자유", "en": "Freedom", "message": "결정을 내리는 기준을 바꾸면 당신의 경험도 바꿀 수 있습니다. 당신에게는 그 자유가 있습니다. 낡은 틀을 벗고 당신만의 모습을 표현하세요.", "original": "You are free to change your experience by changing the criteria upon which you base your decisions. Let go of old trappings and express your uniqueness."}, {"slug": "grace", "ko": "은총", "en": "Grace", "message": "모습과 태도와 행동에 깃든 침착함과 우아함입니다. 애써 싸우기를 멈추고, 당신의 삶을 빚는 일에 우주도 함께하도록 자리를 내주세요.", "original": "Poise and elegance in form, attitude, and action. Give up struggle and allow the universe to participate in the creation of your life."}, {"slug": "gratitude", "ko": "감사", "en": "Gratitude", "message": "감사할 때 가슴으로 표현할 수 있는 폭이 넓어집니다. 당신 안과 주위에 있는 좋은 것을 보살펴 키우는 힘도 자랍니다.", "original": "To be thankful widens the expression of your heart, and increases your ability to nourish the good in and around you."}, {"slug": "harmony", "ko": "조화", "en": "Harmony", "message": "모든 요소가 들려주는 가장 높은 리듬에 귀 기울이고, 그것들이 당신 본연의 성품과 어우러져 울리게 하세요. 그 가락에 맞추어 자신의 삶을 지휘하세요.", "original": "Listen to the highest rhythm of all the elements and bring them into concert with your essential nature. Conduct your life accordingly."}, {"slug": "healing", "ko": "치유", "en": "Healing", "message": "온전한 자신에게서 당신을 떼어 놓는 상처를 놓아주세요. 당신 본연의 균형을 회복하세요.", "original": "Let go of the woundedness that separates you from your wholeness, and restore the balance of your true nature."}, {"slug": "honesty", "ko": "정직", "en": "Honesty", "message": "자신을 돌아보는 시간은 자신의 진실을 알아보고 존중할 기회입니다. 당신의 진심에 목소리를 주고, 주변 사람들과 있는 그대로의 자신을 나누세요.", "original": "Self-reflection is an opportunity to acknowledge and honor your truth. Give voice to your genuineness and share your authenticity with those around you."}, {"slug": "humour", "ko": "유머", "en": "Humour", "message": "유머는 당신 안에 갖추어진 긴장 완화제입니다. 넉넉히 뿌려 한결 가벼운 마음으로 더 넓게 바라보세요. 당신 삶에서 벌어지는 소동에서도 한 발 물러나게 해 줄 것입니다.", "original": "Your built-in stress reliever. Sprinkle it liberally to lighten and widen your perspective. Let it move you out of the drama of your life."}, {"slug": "inspiration", "ko": "영감", "en": "Inspiration", "message": "직관이 조용히 말을 걸 수 있도록 삶에 여백을 두세요. 날마다 들려오는 소음을 지나 모든 생명을 길러 내는 근원과 만나세요.", "original": "Create margins in your life for intuitive promptings. Go beyond the daily noise and connect with the source that nourishes all life."}, {"slug": "integrity", "ko": "온전함", "en": "Integrity", "message": "당신이 믿는 것을 위해 일어서세요. 소중히 여기는 가치에 맞게 행동하고, 하기로 한 일은 끝까지 이행하세요.", "original": "Stand up for what you believe in. Act in congruence with your values and follow through on your commitments."}, {"slug": "intention", "ko": "의도", "en": "Intention", "message": "목표에 시선을 두세요. 어떤 사람이 되고 싶은지, 어디로 가고 싶은지에 힘과 주의를 모으세요. 그 방향에 자신을 맞추고 집중하세요.", "original": "Keep your sight on your goal. Direct your energy and attention to who you want to be and where you want to go. Stay aligned and focused."}, {"slug": "joy", "ko": "즐거움", "en": "Joy", "message": "활기찬 태도와 가벼운 가슴, 얽매임 없는 마음으로 삶을 대하세요. 즐거움이 당신의 영혼을 북돋우고 매 순간을 채우게 하세요.", "original": "Approach life with a buoyant attitude, light heart, and unencumbered mind. Let joy lift your spirit and fill each moment."}, {"slug": "kindness", "ko": "친절", "en": "Kindness", "message": "마음을 크게 쓰고 따뜻하고 너그럽게 대하며 행동하세요. 삶에 부드럽게 다가가세요. 좋은 뜻을 아낌없이 나누고 다른 사람을 세심하게 배려하세요.", "original": "Be great-hearted, warm, and generous in your attitude and actions. Approach life softly. Sprinkle goodwill liberally and give gentle consideration to others."}, {"slug": "light", "ko": "빛", "en": "Light", "message": "당신의 영적인 본성이 하루하루를 비추어 밝히게 하세요. 주의를 기울이세요! 작은 일을 무심히 지나치면 그 자리가 빛을 잃고 정체될 수 있습니다.", "original": "Let your spiritual nature illuminate and brighten each day. Pay attention! Brushing over details can create gray and stagnant areas."}, {"slug": "love", "ko": "사랑", "en": "Love", "message": "사랑은 자족의 본질이자 평온의 바탕입니다. 누군가와 이어지려고 당신의 영혼이 손을 뻗어 움직일 때 사랑이 피어납니다. 사랑은 슬픔을 이겨 내고 악의를 품지 않으며 모든 갈라짐을 치유합니다.", "original": "The essence of contentment and the foundation of serenity. Love is the activation of your spirit reaching out to make connections. It overcomes grief, harbors no ill will, and heals all separation."}, {"slug": "obedience", "ko": "순종", "en": "Obedience", "message": "지금 당신 안에서는 어느 부분이 키를 잡고 있나요? 내면에서 이미 알고 있는 것에 마음을 기울이세요. 가장 깊은 곳에서 이는 움직임을 절도와 결단력을 갖고 따르세요.", "original": "What part of you is in charge? Be mindful of your inner knowing. Follow your deepest impulse with discipline and decisiveness."}, {"slug": "openness", "ko": "열림", "en": "Openness", "message": "결과를 미리 정해 놓거나 자신을 지키려 먼저 경계하는 반응을 놓아주세요. 기꺼이 받아들이고 변화할 준비가 된 마음으로 움직이세요.", "original": "Let go of predetermined outcomes and guarded responses. Move with receptivity and readiness to change."}, {"slug": "patience", "ko": "인내", "en": "Patience", "message": "지금 이 순간을 위해 자신을 온전히 내어 주고, 실제로 일어나는 일에 주의를 다 기울이세요. 긴장을 풀고 삶의 흐름에 몸을 맡기세요.", "original": "Be fully available to the present and bring all of your attention to what is actually happening now. Relax into the flow of life."}, {"slug": "peace", "ko": "평화", "en": "Peace", "message": "어딘가에 속해 있다는 깊은 느낌, 고요히 머무는 마음입니다. 평정심을 기르세요. 붙잡으려는 마음과 밀어내려는 마음에서 벗어나 평온 속에서 쉬세요.", "original": "A deep sense of belonging and calm abiding. Cultivate a state of equanimity. Rest in tranquility free from attachment and aversion."}, {"slug": "play", "ko": "놀이", "en": "Play", "message": "살아 있음을 느끼는 매 순간을 한껏 누리세요. 무슨 일에 참여하든 그 속에 빠져드는 즐거움을 느끼고 지금 하는 일을 즐기세요. 신나게 노세요!", "original": "Maximize every moment of aliveness. Experience pleasurable involvement in all your activities and enjoy what you are doing. Have fun!"}, {"slug": "power", "ko": "힘", "en": "Power", "message": "사랑이 깃든 분별력으로 자신이 알아차린 바를 행동에 옮기는 힘입니다. 가진 자원을 충분히 살려 모두에게 이로운 경험을 만드세요.", "original": "The capacity to act on your awareness with loving discernment. Utilize your resources to the fullest and create win-win experiences."}, {"slug": "presence", "ko": "현존", "en": "Presence", "message": "당신의 생각은 무언가를 창조합니다. 당신의 행동에는 무게가 있습니다. 당신이 여기 있다는 사실이 모든 것을 바꿉니다. 자신의 본질과 하나가 되세요. 당신의 자리를 알고 온전히 자신으로 서서 매 순간을 새롭게 맞으세요.", "original": "Your thoughts create. Your actions matter. Your presence changes everything. Align with your essence. Know your place, stand up fully in yourself, and greet each moment afresh."}, {"slug": "purification", "ko": "정화", "en": "Purification", "message": "쏟아지는 빛줄기가 당신의 생각과 느낌과 행동을 씻어 주게 하세요. 당신의 본래 모습을 뒤덮고 있는 소란을 씻어 내세요.", "original": "Let a shower of light cleanse your thoughts, feelings, and actions. Wash away the drama that covers your essential nature."}, {"slug": "purpose", "ko": "목적", "en": "Purpose", "message": "무엇을 원하는지 분명히 하고 바라는 결과에 행동을 맞추세요. 내다보는 눈과 의도, 굳은 결심을 품고 살아가세요.", "original": "Clarify what you want and align your actions with the desired results. Live with vision, intention, and determination."}, {"slug": "relaxation", "ko": "이완", "en": "Relaxation", "message": "긴장을 풀고 자신을 돌볼 시간을 내세요…… 잠시 멈추세요…… 마음을 짓누르는 생각에서도 휴가를 떠나 보세요…… 쉬세요…… 긴장을 놓고 고요 속에 녹아드세요…….", "original": "Take time to unwind and nurture yourself… Pause… Enjoy a vacation from stressful thoughts… Rest… Let go of tension and melt into serenity…"}, {"slug": "release", "ko": "내려놓음", "en": "Release", "message": "당신을 과거에 붙들어 두거나 미래로 끌고 가는 것을 모두 놓아주세요. 기대나 억눌림, 통제하려는 마음과 걱정, 이미 낡아 버린 자기 모습이 그런 것일 수 있습니다.", "original": "Let go of all that keeps you in the past or takes you into the future. This may include expectations, inhibitions, control, worry, or an outdated self-image."}, {"slug": "resilience", "ko": "회복탄력성", "en": "Resilience", "message": "무슨 일이 오든 걸음을 잃지 않고 받아들이며, 다시 기운이 솟아나게 하세요. 앞으로 나아갈 힘과 탄력과 지구력을 기르세요. 어떤 일이 벌어지든 평정심을 지니고 그 자리에 서세요.", "original": "Take what comes in your stride and let your energy rebound. Build positive momentum, elasticity, and endurance. Show up with equanimity regardless of what is going on."}, {"slug": "respect", "ko": "존중", "en": "Respect", "message": "깊이 듣는 힘을 기르고, 자신과 타인을 알아주고 귀하게 여기는 마음을 행동으로 보여 주세요. 모든 사람과 모든 생명이 소중합니다. 저마다 지닌 가장 좋은 것을 알아보고 기리며 이끌어 내세요.", "original": "Cultivate deep listening and act in ways that acknowledge and esteem yourself and others. Everyone and all life matters. Recognize, honor, and elicit the best."}, {"slug": "responsibility", "ko": "책임", "en": "Responsibility", "message": "삶을 자신이 내리는 결정들의 연속으로 받아들이고 이에 응답하는 능력입니다. 내 행동을 책임질 때 선택의 자유가 커지고 자신을 존중하는 마음도 자랍니다.", "original": "The ability to respond to life as a series of personal decisions. Staying accountable for your actions strengthens your freedom to choose and builds self-respect."}, {"slug": "risk", "ko": "도전", "en": "Risk", "message": "익숙하고 편안한 울타리를 벗어나 미지의 세계로 발을 내디디세요. 대담하게 자신을 드러내고, 주의를 기울이면서도 과감히 도전하세요. 불확실성과 함께 춤추며 삶을 한껏 사세요.", "original": "Step out of your comfort zone and into the unknown. Be bold, visible, and mindfully daring. Dance with uncertainty and live your life to the fullest."}, {"slug": "simplicity", "ko": "단순함", "en": "Simplicity", "message": "그저 당신 자신으로 있으세요. 떠들썩한 겉치레와 소동 너머에서 오래 남는 것을 바라보세요. 무엇이 소중한지 가려 볼 시간을 가지면 곁가지들은 저절로 떨어져 나갑니다.", "original": "Simply be yourself. Look past the fanfare and drama to what is enduring. Take time to clarify what is important to you and let nonessentials fall away."}, {"slug": "sisterbrotherhood", "ko": "우애", "en": "Sisterhood/Brotherhood", "message": "온 인류를 당신의 큰 가족으로 여기고, 만나는 모든 이에게 친절한 행동으로 손을 내미세요.", "original": "View humanity as your extended family and reach out with acts of kindness to all you meet."}, {"slug": "spontaneity", "ko": "즉흥성", "en": "Spontaneity", "message": "예정에 없던 순간에도 망설이지 않고 그때에 어울리게 행동하는 힘입니다. 직관이 이끄는 대로 따라가며 당신의 창조성이 어디까지 펼쳐질 수 있는지 탐색하세요.", "original": "The ability to act appropriately and without hesitation in an unplanned moment. Follow your intuitive promptings and explore the full spectrum of your creativity."}, {"slug": "strength", "ko": "강인함", "en": "Strength", "message": "밖에서 어떤 압력이 가해져도 행동할 수 있는 힘입니다. 자신의 가치에 얼마나 충실하려 하는지, 미지의 세계를 얼마나 기꺼이 감수하는지로 당신의 강인함을 가늠해 보세요.", "original": "The ability to take action regardless of the outer pressures. Measure your strength by the degree to which you are willing to remain true to your values and risk the unknown."}, {"slug": "support", "ko": "지지", "en": "Support", "message": "사람들과 연결되어 지내고 다른 이가 다가올 자리를 내주세요. 주고받는 통로를 넓히세요. 격려의 손을 내밀고, 필요한 때에 여러 방도를 찾아 가진 것을 나누세요.", "original": "Stay connected and let others in. Widen your channel of receiving and giving. Reach out with encouragement and be versatile and timely in your resourcefulness."}, {"slug": "surrender", "ko": "내맡김", "en": "Surrender", "message": "무슨 일이 일어날지, 일어나야 하는지, 일어날 수도 있는지를 생각하느라 마음을 빼앗기지 않고 지금 일어나는 일과 함께 있는 힘입니다. 삶을 관리해야 한다는 마음을 놓고, 받아들일 때 찾아오는 평화 속으로 더 깊이 들어가세요.", "original": "The ability to be with what is going on rather than remaining preoccupied with what might, should, or could happen. Let go of the need to manage life and deepen into the peace of acceptance."}, {"slug": "synthesis", "ko": "통합", "en": "Synthesis", "message": "모두에게 이로운 길을 찾는 태도로 행동하세요. 당신의 창조성과 섬세한 감각을 발휘해 서로 다른 부분들이 하나의 전체로 어우러지게 하세요.", "original": "Act with a win-win attitude. Use your creativity and sensitivity to blend all the diverse parts into a unified whole."}, {"slug": "tenderness", "ko": "부드러움", "en": "Tenderness", "message": "가슴의 지혜가 행동에 드러나게 하세요. 아낌없이 기꺼이 나누고 자신과 타인을 친절과 보살핌으로 대하세요.", "original": "Take actions that reflect the wisdom of your heart. Give generously and freely, and treat yourself and others with kindness and caring."}, {"slug": "transformation", "ko": "변형", "en": "Transformation", "message": "변화는 자신이 알아차린 것을 책임 있게 받아들여 날마다 살아 내는 작은 순간 하나하나에 적용할 때 일어납니다.", "original": "Change happens when you take responsibility for your awareness and apply it to your everyday life, small moment by small moment."}, {"slug": "trust", "ko": "신뢰", "en": "Trust", "message": "밖에서 일어나는 일에 자신을 맞추는 데서 그치지 말고, 내면 깊이 알고 있는 자리에서 움직이세요. 지레 내린 가정과 삶이 창조되어 가는 과정을 통제하려는 마음을 내려놓으세요.", "original": "Move from a place of knowing within you rather than as a result of adaptation to outer experience. Let go of your assumptions and need to control life's creative process."}, {"slug": "truth", "ko": "진실", "en": "Truth", "message": "진실은 당신의 지혜가 자라면서 더욱 깊이 펼쳐지는 과정입니다. 삶과 직접 마주하는 만남을 오래 이어 가고 북돋울 수 있는 방식으로 살아가세요.", "original": "Truth is an unfolding process that deepens as your wisdom increases. Live in a way that fosters your enduring and direct encounter with life."}, {"slug": "understanding", "ko": "이해", "en": "Understanding", "message": "한 경험에서 얻은 지식을 다음 경험으로 그저 옮겨 놓는 데 그치지 않고, 삶을 더 깊이 이해한 바를 사람들과 만나는 자리에 담아내는 힘입니다. 진심과 공감으로 행동하세요.", "original": "The ability to include a deeper comprehension of life in your interactions rather than simply transferring your knowledge from one experience to another. Act with sincerity and empathy."}, {"slug": "vision", "ko": "비전", "en": "Vision", "message": "영혼의 눈으로 세상을 바라보세요. 상상력과 내면의 감각, 시야 가장자리에서 문득 다가오는 신호들을 살려 더 큰 그림을 보고 당신이 바라는 미래를 빚으세요.", "original": "Look at the world with soul sight. Use your imagination, inner sense, and peripheral promptings to see the bigger picture and shape the future you desire."}, {"slug": "willingness", "ko": "자발성", "en": "Willingness", "message": "열린 마음으로 “어떻게 하면 우리가 이 일을 해낼 수 있을까?” 하고 물으며 삶을 대하세요. 자신의 의지가 창조의 흐름을 북돋우도록 그 힘을 솜씨 있게 쓰세요.", "original": "Approach life with an open mind and a how-can-we-make-it-work attitude. Use your will skillfully to enhance the creative process rather than inhibit it."}, {"slug": "wisdom", "ko": "지혜", "en": "Wisdom", "message": "지혜는 경험과 깊은 마음, 기꺼이 배우려는 뜻에서 자라납니다. 창조가 일어나는 매 순간에 당신의 성숙함과 내면의 앎을 보태어 영적인 자양분을 주세요.", "original": "Wisdom arises from experience, a deep heart, and willingness to learn. Add your maturity and inner knowing to spiritually nourish each creative moment."}];
 const embedded = {};
+'use strict';
+
+// Fit whole words into the fewest lines, balancing their widths within that count.
+function cardLines(ctx, text, maxWidth) {
+  const words = text.split(' ');
+  const best = [];
+  best[words.length] = { lines: [], cost: 0 };
+  for (let i = words.length - 1; i >= 0; i--) {
+    let line = '';
+    for (let j = i; j < words.length; j++) {
+      line += (j === i ? '' : ' ') + words[j];
+      const width = ctx.measureText(line).width;
+      if (width > maxWidth && j !== i) break;
+      const tail = best[j + 1];
+      const cost = (maxWidth - width) ** 2 + tail.cost;
+      const count = 1 + tail.lines.length;
+      if (!best[i] || count < best[i].lines.length ||
+          (count === best[i].lines.length && cost < best[i].cost)) {
+        best[i] = { lines: [line, ...tail.lines], cost };
+      }
+    }
+  }
+  return best[0].lines;
+}
+
+function renderCard(card, image) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1200;
+  canvas.height = 1500;
+  const ctx = canvas.getContext('2d');
+  const serif = '"Noto Serif KR", AppleMyungjo, Batang, serif';
+  const heart = new Path2D('M0 12 C-4 8 -14 2 -14 -5 C-14 -13 -5 -15 0 -8 C5 -15 14 -13 14 -5 C14 2 4 8 0 12Z');
+  function goldHeart(x, y) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.fillStyle = '#d64532';
+    ctx.fill(heart);
+    ctx.restore();
+  }
+
+  ctx.fillStyle = '#fffbef';
+  ctx.fillRect(0, 0, 1200, 1500);
+  ctx.strokeStyle = '#dca64d';
+  ctx.lineWidth = 2.5;
+  ctx.stroke(new Path2D('M86 34 H1114 A52 52 0 0 0 1166 86 V1414 A52 52 0 0 0 1114 1466 H86 A52 52 0 0 0 34 1414 V86 A52 52 0 0 0 86 34Z'));
+  for (const x of [49, 1151]) for (const y of [49, 1451]) goldHeart(x, y);
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const width = 990;
+  function paragraph(text, font, lineHeight, color) {
+    ctx.font = font;
+    const lines = cardLines(ctx, text, width);
+    return {
+      height: lines.length * lineHeight,
+      paint(y) {
+        ctx.font = font;
+        ctx.fillStyle = color;
+        lines.forEach((line, i) => ctx.fillText(line, 600, y + (i + .5) * lineHeight, width));
+      }
+    };
+  }
+
+  // Reflow at a fixed resolution, independent of viewport, scroll and device scale.
+  // The printed address stays the same when opened offline or on localhost.
+  const siteAddress = 'card.questionschool.net/angels';
+  const title = paragraph('Your Angel Card', 'italic 48px Georgia, "Times New Roman", serif', 60, '#b17462');
+  const spaceBelowTitle = 36;
+  const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#482417');
+  const englishName = paragraph(card.en, 'italic 46px Georgia, "Times New Roman", serif', 58, '#99422c');
+  const description = paragraph(card.message, '500 48px ' + serif, 78, '#422c20');
+  const original = paragraph(card.original, 'italic 32px Georgia, "Times New Roman", serif', 45, '#715445');
+  // Give longer bilingual readings more room before scaling any of the type.
+  const maxHeight = 1320;
+  const minGap = 24;
+  const illustration = {
+    height: 0,
+    paint(y) {
+      const size = this.height;
+      ctx.save();
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(image, 600 - size / 2, Math.round(y), size, size);
+      ctx.restore();
+    }
+  };
+  const blocks = [
+    { height: title.height + spaceBelowTitle, paint: title.paint },
+    illustration,
+    { height: koreanName.height + englishName.height, paint(y) {
+      koreanName.paint(y);
+      englishName.paint(y + koreanName.height);
+    } },
+    { height: 28, paint(y) {
+      ctx.fillStyle = '#dca64d';
+      ctx.fillRect(462, y + 13, 100, 2);
+      ctx.fillRect(638, y + 13, 100, 2);
+      goldHeart(600, y + 14);
+    } },
+    description,
+    original,
+    paragraph(siteAddress, '34px Georgia, serif', 46, '#99422c')
+  ];
+  const gaps = blocks.length - 1;
+  const textHeight = blocks.reduce((sum, block) => sum + block.height, 0);
+  const available = maxHeight - textHeight - minGap * gaps;
+  illustration.height = Math.min(512, Math.max(300, available));
+  const content = textHeight + illustration.height;
+  const gap = Math.max(minGap, (maxHeight - content) / gaps);
+  const height = content + gap * gaps;
+  const scale = Math.min(1, maxHeight / height);
+  ctx.translate(600, 750);
+  ctx.scale(scale, scale);
+  ctx.translate(-600, -height / 2);
+  let y = 0;
+  for (const block of blocks) {
+    block.paint(y);
+    y += block.height + gap;
+  }
+  return canvas;
+}
+
+async function downloadCard(card, displayed) {
+  // Use the already loaded image. If loading is still in progress, pin the
+  // clicked card's URL so a later selection cannot replace it during decode.
+  let image = displayed;
+  if (!image.complete || !image.naturalWidth || document.fonts.status === 'loading') {
+    image = new Image();
+    image.src = displayed.src;
+    await Promise.all([image.decode(), document.fonts.ready]);
+  }
+  const canvas = renderCard(card, image);
+  const png = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+  if (!png) throw new Error('PNG encoding failed');
+
+  const link = document.createElement('a');
+  link.download = '수호천사_' + card.ko + '.png';
+  link.href = URL.createObjectURL(png);
+  displayed.closest('dialog').append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+}
+
 'use strict';
 
 const byId = id => document.getElementById(id);
@@ -496,13 +706,22 @@ const topButton = byId('top');
 const bar = document.querySelector('.bar');
 const mast = document.querySelector('.mast');
 const sorters = Array.from(document.querySelectorAll('[data-mode]'));
+const version = byId('version');
+const versionKey = 'questionschool.angels.illustration';
+try {
+  version.value = localStorage.getItem(versionKey) === 'pastel' ? 'pastel' : 'crayon';
+} catch { version.value = 'crayon'; }
+const imageFolders = {crayon:'../angel2027/angels/', pastel:'pastel/'};
 const detail = byId('detail');
 const artwork = byId('art');
 const previous = byId('prev');
 const next = byId('next');
 const retry = byId('retry');
+const download = byId('download');
+const saveStatus = byId('save-status');
+let saving = false;
 const normalize = value => value.normalize('NFC').toLowerCase().replace(/[\s/–-]+/gu, '');
-const picture = c => embedded[c.slug] || '../angel2027/angels/' + c.slug + '.webp';
+const picture = c => embedded[version.value]?.[c.slug] || imageFolders[version.value] + c.slug + '.webp';
 const labels = new Map(angelCards.map(c => [c.slug, [normalize(c.ko), normalize(c.en)]]));
 const names = new Map();
 let order = [];
@@ -510,6 +729,7 @@ let results = [];
 let active = null;
 let returnTo = null;
 let mode = 'random';
+let descending = false;
 
 function shuffle(source) {
   const list = [...source];
@@ -522,14 +742,29 @@ function shuffle(source) {
 
 // Cards stay in their original positions while a search is narrowed and cleared.
 function sortBy(choice) {
+  descending = choice !== 'random' && choice === mode && !descending;
   mode = choice;
   if (mode === 'random') {
     order = shuffle(angelCards);
   } else {
     const collator = new Intl.Collator(mode, {sensitivity:'base'});
     order = [...angelCards].sort((left,right) => collator.compare(left[mode], right[mode]));
+    if (descending) order.reverse();
   }
-  for (const b of sorters) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  for (const b of sorters) {
+    const selected = b.dataset.mode === mode;
+    b.setAttribute('aria-pressed', String(selected));
+    if (b.dataset.mode === 'random') continue;
+    if (selected) {
+      b.dataset.direction = descending ? 'desc' : 'asc';
+      b.setAttribute('aria-label', b.textContent + (descending ? ' 내림차순' : ' 오름차순'));
+      b.title = descending ? '오름차순으로 바꾸기' : '내림차순으로 바꾸기';
+    } else {
+      delete b.dataset.direction;
+      b.removeAttribute('aria-label');
+      b.title = '오름차순으로 정렬';
+    }
+  }
   renderList();
 }
 
@@ -571,6 +806,18 @@ function renderList() {
   empty.hidden = results.length !== 0;
   grid.replaceChildren(...results.map(c=>names.get(c.slug) || tile(c)));
 }
+
+function updateVersion() {
+  byId('version-number').textContent = version.selectedIndex + 1;
+  for (const [slug, entry] of names) {
+    entry.querySelector('img').src = picture(cards.get(slug));
+  }
+  if (active) refreshImage();
+}
+version.addEventListener('change', () => {
+  updateVersion();
+  try { localStorage.setItem(versionKey,version.value); } catch { /* Keep the in-page choice. */ }
+});
 
 function scrollToCards() {
   if (window.scrollY > mast.offsetHeight) window.scrollTo(0,mast.offsetHeight);
@@ -614,16 +861,44 @@ topButton.addEventListener('click', () => {
 window.addEventListener('scroll',updateToolbar,{passive:true});
 window.addEventListener('resize',updateToolbar);
 
+function updateDownload() {
+  // Keep keyboard focus inside the dialog when saving or turning the page.
+  download.setAttribute('aria-disabled',String(saving || !active || !artwork.complete || !artwork.naturalWidth));
+}
 function refreshImage() {
   if (!active) return;
+  saveStatus.textContent = '';
   retry.hidden = true;
   artwork.classList.add('loading');
   artwork.src = picture(active);
   if (artwork.complete && artwork.naturalWidth) artwork.classList.remove('loading');
+  updateDownload();
 }
-artwork.addEventListener('load',()=>artwork.classList.remove('loading'));
-artwork.addEventListener('error',()=>{ if (active) retry.hidden=false; });
+artwork.addEventListener('load',()=>{
+  artwork.classList.remove('loading');
+  updateDownload();
+});
+artwork.addEventListener('error',()=>{
+  if (active) retry.hidden=false;
+  updateDownload();
+});
 retry.addEventListener('click', refreshImage);
+download.addEventListener('click', async () => {
+  if (!active || download.getAttribute('aria-disabled') === 'true') return;
+  const selected = active;
+  saving = true;
+  saveStatus.textContent = '';
+  updateDownload();
+  try {
+    await downloadCard(selected, artwork);
+  } catch (error) {
+    console.error(error);
+    if (active === selected) saveStatus.textContent = '이미지를 저장하지 못했습니다. 다시 시도해 주세요.';
+  } finally {
+    saving = false;
+    updateDownload();
+  }
+});
 
 function view(card) {
   if (!results.includes(card)) {
@@ -687,7 +962,6 @@ grid.addEventListener('click', event => {
 });
 previous.addEventListener('click',()=>turn(-1));
 next.addEventListener('click',()=>turn(1));
-byId('back').addEventListener('click',closeDetail);
 byId('close').addEventListener('click',closeDetail);
 detail.addEventListener('cancel', event=>{event.preventDefault();closeDetail();});
 detail.addEventListener('click', event=>{if(event.target===detail) closeDetail();});
@@ -700,6 +974,7 @@ detail.addEventListener('keydown', event=>{
 });
 window.addEventListener('hashchange',route);
 window.addEventListener('popstate',route);
+updateVersion();
 sortBy('random');
 route();
 updateToolbar();
