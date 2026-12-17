@@ -1002,11 +1002,13 @@ async function downloadCard(card, displayed) {
 const totals = (() => {
   const live = 'https://card.questionschool.net';
   const remote = 'https://questionschool-angel-2027-default-rtdb.asia-southeast1.firebasedatabase.app/totals';
-  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && location.port === '8797';
-  const base = local ? '/test-counter' : location.origin === live && location.pathname.startsWith('/angel2027/') ? remote : '';
+  const local = ['127.0.0.1', 'localhost'].includes(location.hostname) && ['8779','8797'].includes(location.port);
+  const published = location.origin === live && /^\/(?:angels|angel2027)\//.test(location.pathname);
+  const base = local ? '/test-counter' : published ? remote : '';
   if (!base) return {download() {}};
 
   const panel = document.getElementById('totals');
+  // Keep the original marker and lock so earlier visitors count once across both pages.
   const visitorKey = 'questionschool.angel2027.visit.v1';
   const numbers = {visitors:-1, downloads:-1};
   const format = new Intl.NumberFormat('ko-KR');
@@ -1014,6 +1016,15 @@ const totals = (() => {
   let updating = false;
   let lastRead = 0;
   panel.hidden = false;
+
+  // Only relay confirmed totals between tabs. Receiving a message never writes to Firebase.
+  let channel;
+  try {
+    channel = new BroadcastChannel('questionschool.angels.totals.v1');
+    channel.onmessage = ({data}) => {
+      for (const key of Object.keys(numbers)) show(key,data?.[key]);
+    };
+  } catch { /* Browser storage restrictions can disable cross-tab messaging. */ }
 
   function show(key, value) {
     if (Number.isSafeInteger(value) && value >= numbers[key] && value >= 0) {
@@ -1065,6 +1076,7 @@ const totals = (() => {
       const counts = await request();
       for (const key of Object.keys(numbers)) show(key,counts?.[key] ?? 0);
       lastRead = Date.now();
+      channel?.postMessage(numbers);
     } catch {
       // Leave unavailable totals as dashes, and keep the last figures if known.
     } finally {
@@ -1075,14 +1087,27 @@ const totals = (() => {
     if (!navigator.onLine) return;
     try {
       const count = await request('downloads');
-      if (Number.isSafeInteger(count)) show('downloads',count);
-      else await refresh();
+      if (Number.isSafeInteger(count)) {
+        show('downloads',count);
+        channel?.postMessage({downloads:count});
+      } else await refresh();
     } catch { /* Never block a PNG save or replay an uncertain write. */ }
   }
   window.addEventListener('online',refresh);
+  window.addEventListener('pageshow',event=>{ if (event.persisted) refresh(); });
   document.addEventListener('visibilitychange',()=>{
-    if (!document.hidden && (!lastRead || Date.now()-lastRead > 30000)) refresh();
+    if (!document.hidden) refresh();
   });
+  // Recheck other browsers' activity only while the footer is in view.
+  if ('IntersectionObserver' in window) {
+    let timer;
+    new IntersectionObserver(([entry])=>{
+      clearInterval(timer);
+      if (!entry.isIntersecting) return;
+      if (lastRead && Date.now()-lastRead > 30000) refresh();
+      timer = setInterval(refresh,60000);
+    }).observe(panel);
+  }
   refresh();
   return {download};
 })();
