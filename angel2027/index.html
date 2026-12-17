@@ -168,6 +168,7 @@ main {
 }
 .wings img { display: block; width: 3.875rem; height: auto; }
 h1 em { font-style: normal; color:#b52f1a; }
+h1 .angel-word { color: #22529b; }
 
 /* Keep the touch target generous even when the illustration is small. */
 .wings::before {
@@ -610,7 +611,7 @@ button:disabled { cursor: wait; opacity: .7; }
         <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDYgNDgiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJnb2xkIiB4Mj0iMC4zNiIgeTI9IjEiPgogICAgICA8c3RvcCBzdG9wLWNvbG9yPSIjZmI1MzQxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjY2QyNjFjIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGcgaWQ9IndpbmciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+CiAgICAgIDxwYXRoIGQ9Ik00NS41IDI5LjRDNDAuNCAxOCAzMiAxOC42IDIxIDE2LjEgMTMuOCAxNC42IDguMyAxMS41IDMgOC4xIDIuNCAxNiA4LjMgMjIuOSAxNS41IDI1LjVMMTAuOCAyNS4yQzEzLjQgMzEuOCAyMC4zIDM1LjIgMjcgMzUuMUwyMi41IDM2LjlDMjkuMSA0Mi4zIDM5LjQgNDIuNCA0NSAzNy4xWiIgZmlsbD0iI2ZmZmRmNSIgc3Ryb2tlPSIjNzEzYTI1IiBzdHJva2Utd2lkdGg9IjIuMSIvPgogICAgICA8cGF0aCBkPSJNNy4zIDE3LjZDMTIuMSAyMy4zIDE4LjcgMjYgMjYgMjYuNU0xOC4zIDMyLjNDMjIuMiAzNC43IDI4LjUgMzQuNyAzMi4xIDMzLjZNMjUuNiAyMS41QzMyLjkgMjIuOSAzOC4yIDI1LjkgMzkuOCAzMSIgc3Ryb2tlPSIjYzE5ZDY2NDQiIHN0cm9rZS13aWR0aD0iMi44IiBmaWxsPSJub25lIi8+CiAgICAgIDxwYXRoIGQ9Ik0xNS4xIDI1LjRRMjAgMjcuMiAyNS4yIDI3LjVNMjYuNSAzNVEyOS44IDM0LjkgMzIuMSAzNCIgc3Ryb2tlPSIjNzEzYTI1IiBzdHJva2Utd2lkdGg9IjEuNSIgZmlsbD0ibm9uZSIvPgogICAgPC9nPgogIDwvZGVmcz4KICA8dXNlIGhyZWY9IiN3aW5nIi8+CiAgPHVzZSBocmVmPSIjd2luZyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTA2IDApIHNjYWxlKC0xIDEpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOSIgcng9IjE0LjEiIHJ5PSI1LjEiIHN0cm9rZT0iI2I4ODYzYSIgc3Ryb2tlLXdpZHRoPSIzLjYiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPGVsbGlwc2UgY3g9IjUzIiBjeT0iOC42IiByeD0iMTQuMSIgcnk9IjUuMSIgc3Ryb2tlPSIjZmZlMzk0IiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHRyYW5zZm9ybT0icm90YXRlKC04IDUzIDkpIi8+CiAgPHBhdGggZD0iTTUzIDQ0QzQ4IDM5LjkgMzkuNSAzMy43IDM5LjUgMjcuMyAzOS41IDE5LjcgNDguMSAxOCA1MyAyNC40IDU3LjIgMTggNjYuNSAxOS43IDY2LjUgMjcuMyA2Ni41IDM0IDU3LjggNDAuMSA1MyA0NFoiIGZpbGw9InVybCgjZ29sZCkiIHN0cm9rZT0iIzgwMzExZSIgc3Ryb2tlLXdpZHRoPSIxLjUiLz4KICA8cGF0aCBkPSJNNDMuNiAyNy4zUTQ0LjMgMjMuOSA0NyAyNCIgc3Ryb2tlPSIjZmZmNWNkIiBzdHJva2Utd2lkdGg9IjIiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8L3N2Zz4K" width="106" height="48" alt="">
         <span aria-hidden="true">27</span>
       </button>
-      <h1><em>새해</em>의 수호천사</h1>
+      <h1><em>새해</em>의 수호<em class="angel-word">천사</em></h1>
       <div class="details">
         <time id="date"></time>
         <span aria-hidden="true">·</span>
@@ -852,7 +853,8 @@ function renderCard(card, image) {
   }
 
   // Reflow at a fixed resolution, independent of viewport, scroll and device scale.
-  const source = document.querySelector('#source-link');
+  // The printed address stays the same when opened offline or on localhost.
+  const siteAddress = 'card.questionschool.net/angel2027';
   const koreanName = paragraph(card.ko, '700 82px ' + serif, 106, '#482417');
   const englishName = paragraph(card.en, 'italic 46px Georgia, "Times New Roman", serif', 58, '#99422c');
   // Keep the bilingual name together. On the PNG only the Korean body is printed.
@@ -877,7 +879,7 @@ function renderCard(card, image) {
       goldHeart(600, y + 14);
     } },
     description,
-    paragraph(source.host + source.pathname, '34px Georgia, serif', 46, '#99422c')
+    paragraph(siteAddress, '34px Georgia, serif', 46, '#99422c')
   ];
   const content = blocks.reduce((sum, block) => sum + block.height, 0);
   const gap = Math.max(24, (1320 - content) / (blocks.length - 1));
