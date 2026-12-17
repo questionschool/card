@@ -190,22 +190,36 @@ h1 {
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
-  column-gap: .6rem;
+
   margin-top: .45rem;
   color: #65442b;
   font-size: 1rem;
   font-weight: 500;
-  letter-spacing: .045em;
+  letter-spacing: -.01em;
   line-height: 1.55;
 }
 
+#date strong { color: #ac301c; font-weight: 750; }
+main:not(.waiting) {
+  min-height: calc(100vh - 3rem);
+  min-height: calc(100svh - 3rem);
+}
+main.waiting + footer { display: none; }
+footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: linear-gradient(transparent, #fff7e8d9 34%, #fff7e8f7 80%);
+}
 #source-link {
   display: inline-flex;
   align-items: center;
   gap: .22rem;
   color: #6f3a25;
-  font: 1.075em/1.35 Georgia, "Times New Roman", serif;
+  min-height: 2.75rem;
+  font: 1rem/1.35 Georgia, "Times New Roman", serif;
   letter-spacing: -.01em;
   white-space: nowrap;
   text-underline-offset: .2em;
@@ -492,7 +506,7 @@ button:disabled { cursor: wait; opacity: .7; }
   .actions button svg { width: 1.25rem; height: 1.25rem; }
   main { gap: 1.375rem; padding-block: 1.5rem; }
   h1 { font-size: clamp(1.48rem,6.75vw,1.94rem); }
-  .details { font-size: .9375rem; margin-top: .4rem; letter-spacing: 0; column-gap: .45rem; }
+  .details { font-size: .9375rem; margin-top: .4rem; letter-spacing: -.01em; }
   article { border-radius: 1rem; }
   article::before { inset: .5625rem; border-width: 1.6875rem; }
   #reading { min-height: 33rem; padding: 1.75rem clamp(1.5rem, 6.7vw, 2.75rem) 1.875rem; }
@@ -538,19 +552,6 @@ button:disabled { cursor: wait; opacity: .7; }
   #reading { min-height: clamp(22rem, 100svh - 12rem, 29rem); }
 }
 
-@media (max-width: 400px) {
-  .details { column-gap: .35rem; letter-spacing: -.02em; font-size: .875rem; }
-}
-
-@media (max-width: 368px) {
-  .details { font-size: .8125rem; }
-}
-
-@media (max-width: 340px) {
-  .details { flex-direction: column; }
-  .details > span { display: none; }
-}
-
 @media (max-height: 820px) and (max-width: 400px) {
   main:not(.waiting) { padding-block: 1rem; gap: 1rem; }
   #message { font-size: 1rem; }
@@ -579,7 +580,7 @@ button:disabled { cursor: wait; opacity: .7; }
   .waiting .fan { width: 97%; transform: scaleY(1.18); margin-block: 5svh 1.5svh; }
   .wings img { width: 3.5rem; }
   .wings { font-size: 1.125rem; }
-  main:not(.waiting) .details { font-size: clamp(.78rem, 3.55vw, .98rem); }
+  main:not(.waiting) .details { font-size: clamp(.875rem, 3.9vw, 1rem); }
   body { overflow-x: clip; }
 }
 @media (max-height: 690px) {
@@ -598,6 +599,7 @@ button:disabled { cursor: wait; opacity: .7; }
   font: inherit;
 }
 #art[hidden] { display: none; }
+main:not(.waiting) { padding-bottom: clamp(.625rem, 1.3svh, 1rem); }
 @media (prefers-reduced-motion: reduce) {
   button, button:hover, button:active { transition: none; transform: none; }
 }
@@ -614,13 +616,6 @@ button:disabled { cursor: wait; opacity: .7; }
       <h1><em>새해</em>의 수호<em class="angel-word">천사</em></h1>
       <div class="details">
         <time id="date"></time>
-        <span aria-hidden="true">·</span>
-        <a id="source-link" href="https://innerlinks.com/angel-cards" target="_blank" rel="noopener noreferrer" title="The Original Angel Cards (새 탭)">
-          <span lang="en">The Original Angel Cards</span>
-          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-            <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
-          </svg>
-        </a>
       </div>
     </header>
 
@@ -692,6 +687,14 @@ button:disabled { cursor: wait; opacity: .7; }
     <p id="save-status" role="status"></p>
     <noscript>카드를 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
   </main>
+  <footer>
+    <a id="source-link" href="https://innerlinks.com/angel-cards" target="_blank" rel="noopener noreferrer" title="The Original Angel Cards (새 탭)">
+      <span lang="en">The Original Angel Cards</span>
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+        <path d="M6 3H2v11h11v-4M8 8l6-6M9 2h5v5"/>
+      </svg>
+    </a>
+  </footer>
 
   <dialog id="pause" aria-labelledby="pause-title" aria-describedby="reflection wait-rule">
     <button id="dismiss" type="button" aria-label="닫기">
@@ -933,7 +936,9 @@ const korean = document.querySelector('#korean');
 const english = document.querySelector('#english');
 const message = document.querySelector('#message');
 const original = document.querySelector('#original');
-const inSeoul = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'full' });
+const newYear = Date.parse('2027-01-01T00:00:00+09:00');
+const day = 86_400_000;
+let dayTimer;
 const dateKey = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' });
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const pause = document.querySelector('#pause');
@@ -1099,9 +1104,21 @@ function displayCard(next) {
 }
 
 function showDate() {
-  const now = new Date();
-  dateLabel.dateTime = dateKey.format(now);
-  dateLabel.textContent = inSeoul.format(now);
+  const now = Date.now();
+  const today = dateKey.format(now);
+  const start = Date.parse(today + 'T00:00:00+09:00');
+  const offset = (start - newYear) / day;
+  const count = document.createElement('strong');
+  dateLabel.dateTime = today;
+  if (offset < 0) {
+    count.textContent = -offset + '일';
+    dateLabel.replaceChildren('새해까지 ', count, ' 남았습니다.');
+  } else {
+    count.textContent = '+' + (offset + 1) + '일';
+    dateLabel.replaceChildren('새해가 시작된 지 ', count, '입니다.');
+  }
+  clearTimeout(dayTimer);
+  dayTimer = setTimeout(showDate, start + day - now);
 }
 
 function returnHome() {
@@ -1170,14 +1187,16 @@ function syncDraw() {
 window.addEventListener('storage', event => {
   if (event.key === drawKey) syncDraw();
 });
-window.addEventListener('pageshow', syncDraw);
+window.addEventListener('pageshow', () => {
+  showDate();
+  syncDraw();
+});
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) {
     showDate();
     syncDraw();
   }
 });
-setInterval(showDate, 60_000);
 </script>
 </body>
 </html>
